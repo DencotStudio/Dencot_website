@@ -8,7 +8,6 @@
     "build": "vite build",
     "catalogues": "python scripts/build-catalogues.py",
     "catalogues:force": "python scripts/build-catalogues.py --force",
-    "prebuild": "npm run catalogues",
     "lint": "oxlint",
     "preview": "vite preview"
   },
