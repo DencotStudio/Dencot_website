@@ -3618,8 +3618,9 @@ ul {
   position: fixed;
   inset: 0;
   z-index: 120;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: max(24px, env(safe-area-inset-top)) 56px max(48px, env(safe-area-inset-bottom));
   background: rgba(10, 8, 6, 0.92);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
@@ -3627,11 +3628,15 @@ ul {
 }
 
 .vx-lightbox img {
-  max-width: min(1200px, 100%);
-  max-height: min(82vh, 100%);
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(1200px, calc(100vw - 112px));
+  max-height: calc(100vh - 140px);
   object-fit: contain;
   border-radius: 10px;
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.65);
+  pointer-events: auto;
 }
 
 .vx-lightbox-cap {
@@ -3972,6 +3977,11 @@ ul {
 
   .vx-lightbox {
     padding: max(56px, env(safe-area-inset-top)) 16px max(56px, env(safe-area-inset-bottom));
+  }
+
+  .vx-lightbox img {
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 140px);
   }
 
   .vx-lightbox-nav {
