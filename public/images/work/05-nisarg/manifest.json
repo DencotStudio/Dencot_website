@@ -1,0 +1,62 @@
+{
+  "id": "05-nisarg",
+  "brand": "Nisarg",
+  "title": "Nisarg",
+  "headline": [
+    "Nisarg"
+  ],
+  "layout": "full",
+  "colour": "#1a1714",
+  "ink": "#FFF8F0",
+  "fy": 0.4,
+  "role": "Catalogue design · Art direction",
+  "channels": "Print · Digital · Retail",
+  "year": "2026",
+  "stats": [
+    {
+      "value": "20",
+      "label": "pages"
+    },
+    {
+      "value": "1",
+      "label": "lookbook"
+    }
+  ],
+  "caseText": "Nisarg lookbook — Nisarg. Designed for print and digital retail.",
+  "image": "/images/work/05-nisarg/hero.jpg",
+  "gallery": [
+    {
+      "src": "/images/work/05-nisarg/cover.jpg",
+      "label": "Cover"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-01.jpg",
+      "label": "Intro"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-02.jpg",
+      "label": "Look 01"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-03.jpg",
+      "label": "Look 02"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-04.jpg",
+      "label": "Look 03"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-05.jpg",
+      "label": "Look 04"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-06.jpg",
+      "label": "Look 05"
+    },
+    {
+      "src": "/images/work/05-nisarg/look-07.jpg",
+      "label": "Look 06"
+    }
+  ],
+  "pdf": "/catalogues/05-nisarg.pdf"
+}

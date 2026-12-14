@@ -1,0 +1,62 @@
+{
+  "id": "04-print-culture",
+  "brand": "Print",
+  "title": "Print Culture",
+  "headline": [
+    "Print Culture"
+  ],
+  "layout": "full",
+  "colour": "#1a1714",
+  "ink": "#FFF8F0",
+  "fy": 0.4,
+  "role": "Catalogue design · Art direction",
+  "channels": "Print · Digital · Retail",
+  "year": "2026",
+  "stats": [
+    {
+      "value": "16",
+      "label": "pages"
+    },
+    {
+      "value": "1",
+      "label": "lookbook"
+    }
+  ],
+  "caseText": "Print lookbook — Print Culture. Designed for print and digital retail.",
+  "image": "/images/work/04-print-culture/hero.jpg",
+  "gallery": [
+    {
+      "src": "/images/work/04-print-culture/cover.jpg",
+      "label": "Cover"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-01.jpg",
+      "label": "Intro"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-02.jpg",
+      "label": "Look 01"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-03.jpg",
+      "label": "Look 02"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-04.jpg",
+      "label": "Look 03"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-05.jpg",
+      "label": "Look 04"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-06.jpg",
+      "label": "Look 05"
+    },
+    {
+      "src": "/images/work/04-print-culture/look-07.jpg",
+      "label": "Look 06"
+    }
+  ],
+  "pdf": "/catalogues/04-print-culture.pdf"
+}

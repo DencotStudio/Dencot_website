@@ -255,7 +255,8 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   const coreWorld = new THREE.Vector3()
   const coreNDC = new THREE.Vector3()
 
-  let disp = reducedMotion ? 0 : -5.5
+  // Start at rest — a large negative intro disp caused a fast warp/spin on every refresh.
+  let disp = 0
   let target = 0
   let warp = 0
   let spin = 0
@@ -263,7 +264,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   let openAmount = 0
   let look = { x: 0, y: 0 }
   let lookT = { x: 0, y: 0 }
-  let accent = hexToVec3(catalogue[0].colour)
+  let accent = hexToVec3(catalogue[0]?.colour || '#a89268')
   let accentT = accent.clone()
   let hovered = -1
   let openIndex = -1
@@ -274,6 +275,8 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   let drag = null
   let pointer = { x: 0, y: 0 }
   let curvatureCache = -1
+  let synced = false
+  let warmUp = 0.9
 
   const placeholder = document.createElement('canvas')
   placeholder.width = 4
@@ -352,8 +355,11 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   paintCards()
 
   function spiralSlot(j, d, rig, warpAmt, spinAmt) {
+    // Keep X continuous across scroll. Threshold used to be hardcoded 11.5 (for N=14);
+    // with fewer catalogues that made the front card jump to the back on first scroll.
     let X = ((j - d) % N + N) % N
-    if (X > 11.5) X -= N
+    const wrapAt = Math.max(N * 0.5, N - 2.5)
+    if (X > wrapAt) X -= N
     const U =
       rig.theta0 +
       rig.dir * X * rig.step * (1 - warpAmt * 0.06) +
@@ -407,7 +413,14 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   document.addEventListener('visibilitychange', onVis)
 
   function setTarget(t) {
-    target = THREE.MathUtils.clamp(t, 0, N - 1)
+    const next = THREE.MathUtils.clamp(t, 0, Math.max(0, N - 1))
+    target = next
+    // First scroll sync: snap so refresh doesn't animate across the whole spiral.
+    if (!synced) {
+      disp = next
+      warp = 0
+      synced = true
+    }
   }
 
   function openCase(index) {
@@ -473,7 +486,9 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     const prev = disp
     disp += (target - disp) * (1 - Math.exp(-rate * dt))
     const v = dt > 0 ? (disp - prev) / dt : 0
-    const warpT = reducedMotion ? 0 : THREE.MathUtils.clamp(Math.abs(v) * 0.32, 0, 1.3)
+    warmUp = Math.max(0, warmUp - dt)
+    const warpGate = reducedMotion ? 0 : 1 - THREE.MathUtils.smoothstep(warmUp, 0, 0.55)
+    const warpT = THREE.MathUtils.clamp(Math.abs(v) * 0.22, 0, 0.85) * warpGate
     warp += (warpT - warp) * (1 - Math.exp(-5 * dt))
     // Background rays only — cards stay scroll-driven so direction never fights idle spin.
     if (!reducedMotion) spin = disp * 0.12 + time * 0.02 * (1 - openAmount * 0.7)
@@ -577,12 +592,13 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       mesh.scale.setScalar(1 + hover * 0.035)
 
       const X = slot.X
-      // THREE.MathUtils.smoothstep(x, min, max) — not GLSL argument order
-      const back = THREE.MathUtils.smoothstep(X, 1.5, 11)
+      // Fade ranges scale with catalogue count (were tuned for N=14).
+      const backEnd = Math.max(2.5, N - 3)
+      const back = THREE.MathUtils.smoothstep(X, 1.2, backEnd)
       const frontFade =
         THREE.MathUtils.smoothstep(X, -0.95, -0.25) *
         (1 - back * 0.9) *
-        (1 - THREE.MathUtils.smoothstep(X, 9.5, 11.3))
+        (1 - THREE.MathUtils.smoothstep(X, Math.max(1.8, N - 4.5), Math.max(2.4, N - 2.7)))
       const dim = 1 - openAmount * (1 - openProgress) * 0.6
       const alpha = (frontFade + (1 - frontFade) * openProgress) * dim
       const fog = Math.min(

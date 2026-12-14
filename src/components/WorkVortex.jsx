@@ -70,10 +70,11 @@ export default function WorkVortex() {
 
   const scrollToCard = useCallback((i, immediate = false) => {
     const main = mainRef.current
-    if (!main) return
+    if (!main || N < 1) return
     const pinH = pinRef.current?.offsetHeight || window.innerHeight
-    const runway = (N - 1) * pinH * 0.46
-    const top = main.offsetTop + (i / (N - 1)) * runway
+    const runway = Math.max(0, N - 1) * pinH * 0.46
+    const top =
+      N <= 1 ? main.offsetTop : main.offsetTop + (i / (N - 1)) * runway
     const lenis = window.__lenis
     if (lenis) {
       lenis.scrollTo(top, { immediate, duration: immediate ? 0 : 1.1 })
@@ -320,7 +321,7 @@ export default function WorkVortex() {
   const item = catalogue[index]
   const openItem = openIndex >= 0 ? catalogue[openIndex] : null
   const caseOpen = openIndex >= 0
-  const fill = Math.max(0, Math.min(1, disp / (N - 1)))
+  const fill = N <= 1 ? 1 : Math.max(0, Math.min(1, disp / (N - 1)))
 
   return (
     <div

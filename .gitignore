@@ -15,6 +15,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Source catalogue PDFs (local build inputs; site serves public/catalogues/)
+content/catalogues/**/*.pdf
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

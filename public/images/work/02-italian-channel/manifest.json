@@ -1,0 +1,63 @@
+{
+  "id": "02-italian-channel",
+  "brand": "Italian Channel",
+  "title": "The Wedding Diaries",
+  "headline": [
+    "Every outfit",
+    "tells a story."
+  ],
+  "layout": "full",
+  "colour": "#2a221c",
+  "ink": "#FFF8F0",
+  "fy": 0.4,
+  "role": "Catalogue design · Art direction",
+  "channels": "Print · Digital · Retail",
+  "year": "2026",
+  "stats": [
+    {
+      "value": "27",
+      "label": "pages"
+    },
+    {
+      "value": "4",
+      "label": "events"
+    }
+  ],
+  "caseText": "An ethnic edition lookbook for the modern celebrant — wedding, pool party, cocktail and leisure. Story-led spreads that turn each outfit into a chapter of The Wedding Diaries.",
+  "image": "/images/work/02-italian-channel/hero.jpg",
+  "gallery": [
+    {
+      "src": "/images/work/02-italian-channel/cover.jpg",
+      "label": "Cover"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-01.jpg",
+      "label": "Intro"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-02.jpg",
+      "label": "Look 01"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-03.jpg",
+      "label": "Look 02"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-04.jpg",
+      "label": "Look 03"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-05.jpg",
+      "label": "Look 04"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-06.jpg",
+      "label": "Look 05"
+    },
+    {
+      "src": "/images/work/02-italian-channel/look-07.jpg",
+      "label": "Look 06"
+    }
+  ],
+  "pdf": "/catalogues/02-italian-channel.pdf"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "03-morden-satin",
+  "brand": "Morden",
+  "title": "Morden Satin",
+  "headline": [
+    "Morden Satin"
+  ],
+  "layout": "full",
+  "colour": "#1a1714",
+  "ink": "#FFF8F0",
+  "fy": 0.4,
+  "role": "Catalogue design · Art direction",
+  "channels": "Print · Digital · Retail",
+  "year": "2026",
+  "stats": [
+    {
+      "value": "13",
+      "label": "pages"
+    },
+    {
+      "value": "1",
+      "label": "lookbook"
+    }
+  ],
+  "caseText": "Morden lookbook — Morden Satin. Designed for print and digital retail.",
+  "image": "/images/work/03-morden-satin/hero.jpg",
+  "gallery": [
+    {
+      "src": "/images/work/03-morden-satin/cover.jpg",
+      "label": "Cover"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-01.jpg",
+      "label": "Intro"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-02.jpg",
+      "label": "Look 01"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-03.jpg",
+      "label": "Look 02"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-04.jpg",
+      "label": "Look 03"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-05.jpg",
+      "label": "Look 04"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-06.jpg",
+      "label": "Look 05"
+    },
+    {
+      "src": "/images/work/03-morden-satin/look-07.jpg",
+      "label": "Look 06"
+    }
+  ],
+  "pdf": "/catalogues/03-morden-satin.pdf"
+}

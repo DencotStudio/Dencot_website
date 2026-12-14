@@ -1,0 +1,63 @@
+{
+  "id": "01-dj-signature",
+  "brand": "D&J",
+  "title": "Signature E-Cat 2026–27",
+  "headline": [
+    "Signature",
+    "2026–27"
+  ],
+  "layout": "full",
+  "colour": "#1a1714",
+  "ink": "#FFF8F0",
+  "fy": 0.4,
+  "role": "Catalogue design · Art direction",
+  "channels": "Print · Digital · Retail",
+  "year": "2026",
+  "stats": [
+    {
+      "value": "33",
+      "label": "pages"
+    },
+    {
+      "value": "5",
+      "label": "chapters"
+    }
+  ],
+  "caseText": "A premium fabric lookbook for the man who dresses with intention — boardroom classics through celebration couture. Cover, spreads and chapter system built for print and digital retail.",
+  "image": "/images/work/01-dj-signature/hero.jpg",
+  "gallery": [
+    {
+      "src": "/images/work/01-dj-signature/cover.jpg",
+      "label": "Cover"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-01.jpg",
+      "label": "Intro"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-02.jpg",
+      "label": "Look 01"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-03.jpg",
+      "label": "Look 02"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-04.jpg",
+      "label": "Look 03"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-05.jpg",
+      "label": "Look 04"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-06.jpg",
+      "label": "Look 05"
+    },
+    {
+      "src": "/images/work/01-dj-signature/look-07.jpg",
+      "label": "Look 06"
+    }
+  ],
+  "pdf": "/catalogues/01-dj-signature.pdf"
+}
