@@ -436,7 +436,12 @@ ul {
   .reveal-lines.in .line-in,
   .nav,
   .btn,
-  .step {
+  .step,
+  .hero-chip,
+  .hero-sub,
+  .hero-ctas,
+  .hero-proof,
+  .hero-media {
     transition: none !important;
     animation: none !important;
     transform: none !important;
@@ -819,6 +824,7 @@ ul {
   justify-content: center;
   position: relative;
   overflow: clip;
+  background: #1a1714;
   padding:
     calc(var(--nav-h) + 28px)
     0
@@ -832,6 +838,11 @@ ul {
   background: #1a1714 url('/images/hero.jpg') 50% / cover no-repeat;
   filter: sepia(0.18) saturate(0.75) contrast(1.05) brightness(0.55);
   transform-origin: 50% 0;
+  opacity: 0;
+}
+
+.hero.is-ready .hero-media {
+  opacity: 1;
 }
 
 .hero-shade {
@@ -878,6 +889,19 @@ ul {
   position: relative;
   z-index: 1;
   flex: none;
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.hero-title.reveal-lines .line-in {
+  transform: translate3d(0, 110%, 0);
+}
+
+.hero-sub,
+.hero-ctas,
+.hero-proof {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
 }
 
 .hero-title {

@@ -9,73 +9,92 @@ export default function Hero({ onEnquire }) {
     const root = rootRef.current
     if (!root) return undefined
 
-    const chip = root.querySelector('.hero-chip')
-    const lines = root.querySelectorAll('.hero-title .line-in')
-    const sub = root.querySelector('.hero-sub')
-    const ctas = root.querySelector('.hero-ctas')
-    const proof = root.querySelector('.hero-proof')
+    let ctx
+    let cancelled = false
 
-    const ctx = gsap.context(() => {
-      gsap.set(chip, { opacity: 0, y: 18, force3D: true })
-      gsap.set(lines, { y: '110%', force3D: true })
-      gsap.set([sub, ctas, proof], { opacity: 0, y: 28, force3D: true })
+    const play = () => {
+      if (cancelled) return
+      root.classList.add('is-ready')
 
-      const tl = gsap.timeline({
-        defaults: { ease: 'power2.out', force3D: true },
-        delay: 0.08,
-      })
+      const chip = root.querySelector('.hero-chip')
+      const lines = root.querySelectorAll('.hero-title .line-in')
+      const sub = root.querySelector('.hero-sub')
+      const ctas = root.querySelector('.hero-ctas')
+      const proof = root.querySelector('.hero-proof')
 
-      tl.to(chip, {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-      })
-        .to(
-          lines[0],
-          {
-            y: '0%',
-            duration: 1,
-          },
-          '-=0.28',
-        )
-        .to(
-          lines[1],
-          {
-            y: '0%',
-            duration: 1,
-          },
-          '-=0.7',
-        )
-        .to(
-          sub,
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.85,
-          },
-          '-=0.5',
-        )
-        .to(
-          ctas,
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.8,
-          },
-          '-=0.6',
-        )
-        .to(
-          proof,
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-          },
-          '-=0.55',
-        )
-    }, root)
+      ctx = gsap.context(() => {
+        gsap.set(chip, { opacity: 0, y: 18, force3D: true })
+        gsap.set(lines, { y: '110%', force3D: true })
+        gsap.set([sub, ctas, proof], { opacity: 0, y: 28, force3D: true })
 
-    return () => ctx.revert()
+        const tl = gsap.timeline({
+          defaults: { ease: 'power2.out', force3D: true },
+          delay: 0.08,
+        })
+
+        tl.to(chip, {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+        })
+          .to(
+            lines[0],
+            {
+              y: '0%',
+              duration: 1,
+            },
+            '-=0.28',
+          )
+          .to(
+            lines[1],
+            {
+              y: '0%',
+              duration: 1,
+            },
+            '-=0.7',
+          )
+          .to(
+            sub,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.85,
+            },
+            '-=0.5',
+          )
+          .to(
+            ctas,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.8,
+            },
+            '-=0.6',
+          )
+          .to(
+            proof,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.75,
+            },
+            '-=0.55',
+          )
+      }, root)
+    }
+
+    const photo = new Image()
+    photo.src = '/images/hero.jpg'
+    const decoded = photo.decode ? photo.decode().catch(() => {}) : Promise.resolve()
+    const fonts = document.fonts?.ready ?? Promise.resolve()
+
+    Promise.all([decoded, fonts]).then(play)
+
+    return () => {
+      cancelled = true
+      ctx?.revert()
+      root.classList.remove('is-ready')
+    }
   }, [])
 
   return (

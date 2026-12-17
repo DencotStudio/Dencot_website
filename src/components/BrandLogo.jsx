@@ -16,6 +16,8 @@ export default function BrandLogo({
         alt=""
         width={imgSize}
         height={imgSize}
+        decoding="async"
+        fetchPriority="high"
       />
       {showName ? <span className="nav-logo-text">{label}</span> : null}
     </>

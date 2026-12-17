@@ -73,7 +73,6 @@ function bendGeometry(geo, k) {
   }
   pos.needsUpdate = true
   nor.needsUpdate = true
-  geo.computeBoundingSphere()
 }
 
 const cardVert = /* glsl */ `
@@ -195,9 +194,11 @@ void main() {
 }
 `
 
+const portraitRig = { ...RIGS.wide, fov: RIGS.tall.fov, z0: -5.9, r: 2.55 }
+
 function getRig(aspect) {
   // Same spiral axis/dir always — only FOV/depth tweak for portrait so orientation never flips.
-  if (aspect < 0.85) return { ...RIGS.wide, fov: RIGS.tall.fov, z0: -5.9, r: 2.55 }
+  if (aspect < 0.85) return portraitRig
   return RIGS.wide
 }
 
@@ -258,6 +259,24 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   const camQuat = new THREE.Quaternion()
   const coreWorld = new THREE.Vector3()
   const coreNDC = new THREE.Vector3()
+  const slotPos = new THREE.Vector3()
+  const spiralPos = new THREE.Vector3()
+  const flightPos = new THREE.Vector3()
+  const ndcVec = new THREE.Vector3()
+  const spiralQuat = new THREE.Quaternion()
+  const openQuat = new THREE.Quaternion()
+  const tiltQuat = new THREE.Quaternion()
+  const rollQuat = new THREE.Quaternion()
+  const tiltEuler = new THREE.Euler()
+  const rollAxis = new THREE.Vector3(0, 0, 1)
+  const palette = catalogue.map((item) => hexToVec3(item.colour))
+  const frameState = {
+    disp: 0,
+    index: 0,
+    hovered: -1,
+    openIndex: -1,
+    openAmount: 0,
+  }
 
   // Start at rest — a large negative intro disp caused a fast warp/spin on every refresh.
   let disp = 0
@@ -281,6 +300,8 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   let curvatureCache = -1
   let synced = false
   let warmUp = 0.9
+  let cardsIdle = false
+  let raf = 0
 
   const placeholder = document.createElement('canvas')
   placeholder.width = 4
@@ -299,6 +320,8 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     tex.magFilter = THREE.LinearFilter
 
     const geo = new THREE.PlaneGeometry(CARD_W, CARD_H, SEG_W, 1)
+    geo.computeBoundingSphere()
+    if (geo.boundingSphere) geo.boundingSphere.radius *= 1.5
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         map: { value: tex },
@@ -334,6 +357,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     scene.add(mesh)
     cards.push({ mesh, item, tex })
   }
+  const pickMeshes = cards.map((c) => c.mesh)
 
   async function paintCards() {
     await Promise.all([
@@ -369,12 +393,12 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       rig.dir * X * rig.step * (1 - warpAmt * 0.06) +
       spinAmt
     const z = rig.z0 - X * rig.dz * (1 + warpAmt * 0.2)
-    const pos = new THREE.Vector3(
+    slotPos.set(
       rig.axis.x + rig.r * Math.cos(U),
       rig.axis.y + rig.r * Math.sin(U),
       z,
     )
-    return { X, U, pos }
+    return { X, U }
   }
 
   function orientation(U, tilt, hover) {
@@ -384,7 +408,6 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     tmpUp.crossVectors(tmpN, tmpRight).normalize()
     tmpMat.makeBasis(tmpRight, tmpUp, tmpN)
     tmpQuat.setFromRotationMatrix(tmpMat)
-    return tmpQuat.clone()
   }
 
   function resize() {
@@ -406,6 +429,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   const io = new IntersectionObserver(
     ([entry]) => {
       visible = entry.isIntersecting
+      if (visible) wake()
     },
     { rootMargin: '20% 0px', threshold: 0 },
   )
@@ -413,11 +437,28 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
 
   const onVis = () => {
     running = document.visibilityState !== 'hidden'
+    if (running) wake()
   }
   document.addEventListener('visibilitychange', onVis)
 
+  function wake() {
+    if (raf !== 0 || !running) return
+    last = performance.now()
+    raf = requestAnimationFrame(tick)
+  }
+
+  function emitFrame(index) {
+    frameState.disp = disp
+    frameState.index = index
+    frameState.hovered = hovered
+    frameState.openIndex = openIndex
+    frameState.openAmount = openAmount
+    onFrame?.(frameState)
+  }
+
   function setTarget(t) {
     const next = THREE.MathUtils.clamp(t, 0, Math.max(0, N - 1))
+    if (next !== target) cardsIdle = false
     target = next
     // First scroll sync: snap so refresh doesn't animate across the whole spiral.
     if (!synced) {
@@ -425,6 +466,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       warp = 0
       synced = true
     }
+    wake()
   }
 
   function openCase(index) {
@@ -432,6 +474,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       cards[openIndex].mesh.userData.openTarget = 0
     }
     openIndex = index
+    cardsIdle = false
     const card = cards[index]
     card.mesh.userData.openTarget = 1
     card.mesh.userData.openSign = Math.random() < 0.5 ? -1 : 1
@@ -442,6 +485,8 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     if (openIndex < 0) return
     cards[openIndex].mesh.userData.openTarget = 0
     openIndex = -1
+    cardsIdle = false
+    wake()
   }
 
   function pickCard(clientX, clientY) {
@@ -449,7 +494,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1
     pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1
     raycaster.setFromCamera(pointerNDC, camera)
-    const hits = raycaster.intersectObjects(cards.map((c) => c.mesh))
+    const hits = raycaster.intersectObjects(pickMeshes, false)
     for (const hit of hits) {
       const idx = hit.object.userData.index
       if (hit.object.material.uniforms.uAlpha.value > 0.35) return idx
@@ -458,7 +503,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
   }
 
   function flightTarget(rig) {
-    if (!slotEl) return new THREE.Vector3(0, 0, -4)
+    if (!slotEl) return flightPos.set(0, 0, -4)
     const rect = slotEl.getBoundingClientRect()
     const stage = stageEl.getBoundingClientRect()
     const slotW = rect.width
@@ -469,16 +514,14 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     const cy = rect.top + rect.height / 2 - stage.top
     const ndcX = (cx / stage.width) * 2 - 1
     const ndcY = -((cy / stage.height) * 2) + 1
-    const v = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera)
-    const dir = v.sub(camera.position).normalize()
-    return camera.position.clone().add(dir.multiplyScalar(D))
+    ndcVec.set(ndcX, ndcY, 0.5).unproject(camera)
+    ndcVec.sub(camera.position).normalize()
+    return flightPos.copy(camera.position).addScaledVector(ndcVec, D)
   }
 
   function tick(now) {
-    if (!running) {
-      requestAnimationFrame(tick)
-      return
-    }
+    raf = 0
+    if (!running) return
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016)
     last = now
     time += dt
@@ -489,16 +532,10 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     const openGoal = openIndex >= 0 ? 1 : 0
     openAmount += (openGoal - openAmount) * (1 - Math.exp(-5 * dt))
 
-    // Offscreen + closed: keep scroll catch-up, skip card/GPU work.
-    if (!visible && openIndex < 0 && openAmount < 0.01) {
-      onFrame?.({
-        disp,
-        index: Math.round(THREE.MathUtils.clamp(disp, 0, Math.max(0, N - 1))),
-        hovered: -1,
-        openIndex,
-        openAmount,
-      })
-      requestAnimationFrame(tick)
+    // Offscreen + closed: catch the scroll target, then stop until needed.
+    if (!visible && openIndex < 0 && openAmount < 0.01 && !drag) {
+      if (Math.abs(target - disp) < 0.0008) return
+      raf = requestAnimationFrame(tick)
       return
     }
 
@@ -519,9 +556,9 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     camera.rotation.x = reducedMotion ? 0 : look.y * 0.035
     camera.rotation.y = reducedMotion ? 0 : -look.x * 0.05
 
-    const idx = Math.round(THREE.MathUtils.clamp(disp, 0, N - 1))
-    const accentSrc = openIndex >= 0 ? catalogue[openIndex] : catalogue[idx]
-    accentT.copy(hexToVec3(accentSrc.colour))
+    const idx = Math.round(THREE.MathUtils.clamp(disp, 0, Math.max(0, N - 1)))
+    const accentSrc = palette[openIndex >= 0 ? openIndex : idx] || palette[0]
+    if (accentSrc) accentT.copy(accentSrc)
     accent.lerp(accentT, 1 - Math.exp(-3 * dt))
     bgMat.uniforms.uAccent.value.copy(accent)
     bgMat.uniforms.uSpin.value = spin
@@ -537,13 +574,39 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       (coreNDC.y * 0.5 + 0.5) * h,
     )
 
+    const settled =
+      cardsIdle &&
+      hovered < 0 &&
+      openIndex < 0 &&
+      openAmount < 0.001 &&
+      Math.abs(target - disp) < 0.0004 &&
+      warp < 0.002
+    if (settled) {
+      if (visible) renderer.render(scene, camera)
+      emitFrame(idx)
+      raf = requestAnimationFrame(tick)
+      return
+    }
+
     const kBase = 0.42 * (1 + warp * 0.9)
     if (Math.abs(kBase - curvatureCache) > 0.01) {
       curvatureCache = kBase
     }
 
-    const flightPos = flightTarget(rig)
+    let anyOpen = openIndex >= 0 || openAmount > 0.001
+    if (!anyOpen) {
+      for (let j = 0; j < N; j++) {
+        const ud = cards[j].mesh.userData
+        if (ud.openProgress > 0.001 || ud.openTarget > 0) {
+          anyOpen = true
+          break
+        }
+      }
+    }
+    if (anyOpen) flightTarget(rig)
     camQuat.copy(camera.quaternion)
+
+    let nextIdle = openAmount < 0.001 && openIndex < 0 && warp < 0.002 && Math.abs(target - disp) < 0.0004 && hovered < 0
 
     for (let j = 0; j < N; j++) {
       const { mesh } = cards[j]
@@ -553,6 +616,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       if (ud.hover > 0.02 && ud.glint < -0.3) ud.glint = -0.4
       if (ud.glint >= -0.4) ud.glint += dt * 2.2
       if (ud.glint > 1.6) ud.glint = -1
+      if (ud.hover > 0.01 || ud.glint >= -0.35) nextIdle = false
 
       if (reducedMotion) {
         ud.openProgress += (ud.openTarget - ud.openProgress) * (1 - Math.exp(-12 * dt))
@@ -568,45 +632,42 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
         : ud.openTarget >= 1 || ud.openProgress >= ud.openTarget
           ? easeInOutCubic(ud.openProgress)
           : easeOutQuart(ud.openProgress)
+      if (openProgress > 0.001) nextIdle = false
 
       const slot = spiralSlot(j, disp, rig, warp, 0)
-      let hover = ud.hover
+      const hover = ud.hover
       const k =
         kBase * (1 - hover * 0.25) * (1 - THREE.MathUtils.smoothstep(openProgress, 0.12, 0.85))
       bendGeometry(mesh.geometry, k)
 
-      const spiralPos = slot.pos.clone()
+      spiralPos.copy(slotPos)
       spiralPos.addScaledVector(tmpN.set(-Math.cos(slot.U), -Math.sin(slot.U), 0).normalize(), hover * 0.32)
       spiralPos.z += hover * 0.3
 
-      const spiralQuat = orientation(slot.U, rig.tilt * (1 + hover * 0.35), hover)
+      orientation(slot.U, rig.tilt * (1 + hover * 0.35), hover)
+      spiralQuat.copy(tmpQuat)
 
-      let pos
-      let quat
       if (openProgress > 0.001) {
-        pos = spiralPos.clone().lerp(flightPos, openProgress)
-        pos.z += Math.sin(Math.PI * openProgress) * 0.7
-        const tiltQuat = new THREE.Quaternion().setFromEuler(
-          new THREE.Euler(pointer.y * 0.1, -pointer.x * 0.14, 0),
-        )
-        const targetQ = camQuat.clone().multiply(tiltQuat)
-        quat = spiralQuat.clone().slerp(targetQ, openProgress)
-        const roll = new THREE.Quaternion().setFromAxisAngle(
-          new THREE.Vector3(0, 0, 1),
+        spiralPos.lerp(flightPos, openProgress)
+        spiralPos.z += Math.sin(Math.PI * openProgress) * 0.7
+        tiltEuler.set(pointer.y * 0.1, -pointer.x * 0.14, 0)
+        tiltQuat.setFromEuler(tiltEuler)
+        openQuat.copy(camQuat).multiply(tiltQuat)
+        spiralQuat.slerp(openQuat, openProgress)
+        rollQuat.setFromAxisAngle(
+          rollAxis,
           Math.sin(Math.PI * openProgress) * 0.22 * ud.openSign,
         )
-        quat.multiply(roll)
+        spiralQuat.multiply(rollQuat)
         mesh.renderOrder = openProgress > 0.02 ? 20 : j
         mesh.material.depthTest = openProgress <= 0.02
       } else {
-        pos = spiralPos
-        quat = spiralQuat
         mesh.renderOrder = j
         mesh.material.depthTest = true
       }
 
-      mesh.position.copy(pos)
-      mesh.quaternion.copy(quat)
+      mesh.position.copy(spiralPos)
+      mesh.quaternion.copy(spiralQuat)
       mesh.scale.setScalar(1 + hover * 0.035)
 
       const X = slot.X
@@ -631,31 +692,50 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       mesh.material.uniforms.uCore.value.copy(coreWorld)
     }
 
+    cardsIdle = nextIdle
+
     if (visible) renderer.render(scene, camera)
-
-    onFrame?.({
-      disp,
-      index: Math.round(THREE.MathUtils.clamp(disp, 0, N - 1)),
-      hovered,
-      openIndex,
-      openAmount,
-      accent: `#${new THREE.Color(accent.x, accent.y, accent.z).getHexString()}`,
-    })
-
-    requestAnimationFrame(tick)
+    emitFrame(idx)
+    raf = requestAnimationFrame(tick)
   }
-  requestAnimationFrame(tick)
+  wake()
+
+  const finePointer = typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
+  let pointerRaf = 0
+  let pendingX = 0
+  let pendingY = 0
 
   function onPointerMove(e) {
-    const rect = stageEl.getBoundingClientRect()
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1
-    pointer.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1)
-    lookT.x = pointer.x
-    lookT.y = pointer.y
-    if (openIndex < 0 && matchMedia('(pointer: fine)').matches) {
-      hovered = pickCard(e.clientX, e.clientY)
-    } else {
-      hovered = -1
+    pendingX = e.clientX
+    pendingY = e.clientY
+    if (pointerRaf === 0) {
+      pointerRaf = requestAnimationFrame(() => {
+        pointerRaf = 0
+        const rect = stageEl.getBoundingClientRect()
+        const w = rect.width || 1
+        const h = rect.height || 1
+        pointer.x = ((pendingX - rect.left) / w) * 2 - 1
+        pointer.y = -(((pendingY - rect.top) / h) * 2 - 1)
+        lookT.x = pointer.x
+        lookT.y = pointer.y
+        pointerNDC.x = pointer.x
+        pointerNDC.y = pointer.y
+        let next = -1
+        if (openIndex < 0 && finePointer) {
+          raycaster.setFromCamera(pointerNDC, camera)
+          const hits = raycaster.intersectObjects(pickMeshes, false)
+          for (const hit of hits) {
+            const idx = hit.object.userData.index
+            if (hit.object.material.uniforms.uAlpha.value > 0.35) {
+              next = idx
+              break
+            }
+          }
+        }
+        if (next !== hovered) cardsIdle = false
+        hovered = next
+        wake()
+      })
     }
     if (drag) {
       const dy = e.clientY - drag.y
@@ -730,6 +810,10 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
       stageEl.removeEventListener('pointerup', onPointerUp)
       stageEl.removeEventListener('pointerleave', onPointerLeave)
       running = false
+      if (raf) cancelAnimationFrame(raf)
+      if (pointerRaf) cancelAnimationFrame(pointerRaf)
+      raf = 0
+      pointerRaf = 0
       cards.forEach(({ mesh, tex }) => {
         mesh.geometry.dispose()
         mesh.material.dispose()

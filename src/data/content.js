@@ -2,7 +2,7 @@ export const brand = {
   name: 'DENCOT DESIGNING STUDIO',
   shortName: 'DENCOT',
   legal: 'DENCOT Designing Studio',
-  logo: '/images/logo.png',
+  logo: '/images/logo-nav.png',
   positioning: 'Creative & Brand Growth Partner',
   tagline: 'Creative & Brand Growth Partner',
   founder: 'Sagar Mandot',

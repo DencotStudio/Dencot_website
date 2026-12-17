@@ -166,14 +166,22 @@ export default function WorkVortex() {
     }
     boot()
 
-    const updateProgress = () => {
+    let metrics = { top: 0, span: 1 }
+    const measure = () => {
       const main = mainRef.current
       const pin = pinRef.current
-      if (!main || !pin || !sceneRef.current) return
-      const rect = main.getBoundingClientRect()
-      const mainH = main.offsetHeight
-      const pinH = pin.offsetHeight
-      const p = Math.max(0, Math.min(1, -rect.top / Math.max(1, mainH - pinH))) * (N - 1)
+      if (!main || !pin) return
+      const scroll = window.__lenis?.scroll ?? window.scrollY
+      metrics = {
+        top: main.getBoundingClientRect().top + scroll,
+        span: Math.max(1, main.offsetHeight - pin.offsetHeight),
+      }
+    }
+
+    const updateProgress = () => {
+      if (!sceneRef.current) return
+      const scroll = window.__lenis?.scroll ?? window.scrollY
+      const p = Math.max(0, Math.min(1, (scroll - metrics.top) / metrics.span)) * (N - 1)
       sceneRef.current.setTarget(p)
     }
 
@@ -194,16 +202,21 @@ export default function WorkVortex() {
     }
 
     const lenis = window.__lenis
+    measure()
     if (lenis) {
       lenis.on('scroll', onScroll)
     } else {
       window.addEventListener('scroll', onScroll, { passive: true })
     }
+    window.addEventListener('resize', measure, { passive: true })
+    const measureTimers = [120, 600].map((ms) => window.setTimeout(measure, ms))
     updateProgress()
 
     return () => {
       disposed = true
       window.clearTimeout(snapTimer.current)
+      measureTimers.forEach((id) => window.clearTimeout(id))
+      window.removeEventListener('resize', measure)
       if (lenis) lenis.off('scroll', onScroll)
       else window.removeEventListener('scroll', onScroll)
       sceneRef.current?.dispose()
