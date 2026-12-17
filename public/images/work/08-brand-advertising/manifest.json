@@ -1,0 +1,32 @@
+{
+  "id": "08-brand-advertising",
+  "kind": "instagram",
+  "brand": "Clothing Brand",
+  "title": "Brand Advertising",
+  "headline": [
+    "Every moment",
+    "in motion."
+  ],
+  "layout": "full",
+  "colour": "#1a1714",
+  "ink": "#FFF8F0",
+  "fy": 0.4,
+  "role": "Reels · Social content",
+  "channels": "Instagram",
+  "year": "2026",
+  "stats": [
+    {
+      "value": "Reel",
+      "label": "format"
+    },
+    {
+      "value": "IG",
+      "label": "platform"
+    }
+  ],
+  "caseText": "Clothing Brand — Brand Advertising. Watch the full reel on Instagram.",
+  "image": "/images/work/08-brand-advertising/hero.jpg",
+  "gallery": [],
+  "instagram": "https://www.instagram.com/reel/Dc1dTZqoXm2/?gwpx=dWw1Mzkwbmhvajh2",
+  "embed": "https://www.instagram.com/reel/Dc1dTZqoXm2/embed"
+}

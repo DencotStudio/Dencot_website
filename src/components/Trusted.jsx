@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { audiences } from '../data/content'
+import { usePauseOffscreen } from '../hooks/usePauseOffscreen'
 
 function MarqueeRow({ names, reverse = false }) {
   const items = [...names, ...names]
@@ -17,8 +19,11 @@ function MarqueeRow({ names, reverse = false }) {
 }
 
 export default function Trusted() {
+  const rootRef = useRef(null)
+  usePauseOffscreen(rootRef)
+
   return (
-    <section className="trusted" id="focus">
+    <section className="trusted" id="focus" ref={rootRef}>
       <p className="trusted-label fade-up">
         Built for brands that want to be <span className="chrome">seen</span>
       </p>

@@ -9,7 +9,7 @@ function pad(n) {
 
 function parseStat(raw) {
   const m = String(raw).match(/^([^0-9]*)([0-9]+(?:\.[0-9]+)?)(.*)$/)
-  if (!m) return { prefix: '', num: 0, suffix: raw, decimals: 0 }
+  if (!m) return { literal: String(raw) }
   const decimals = m[2].includes('.') ? m[2].split('.')[1].length : 0
   return { prefix: m[1], num: parseFloat(m[2]), suffix: m[3], decimals }
 }
@@ -18,6 +18,7 @@ function useCountUp(raw, active, delay = 420) {
   const parsed = parseStat(raw)
   const [val, setVal] = useState(0)
   useEffect(() => {
+    if (parsed.literal != null) return undefined
     if (!active) {
       setVal(0)
       return undefined
@@ -37,7 +38,8 @@ function useCountUp(raw, active, delay = 420) {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [active, raw, delay, parsed.num])
+  }, [active, raw, delay, parsed.literal, parsed.num])
+  if (parsed.literal != null) return parsed.literal
   return `${parsed.prefix}${val.toFixed(parsed.decimals)}${parsed.suffix}`
 }
 
@@ -54,15 +56,19 @@ export default function WorkVortex() {
   const sceneRef = useRef(null)
   const snapTimer = useRef(0)
   const [index, setIndex] = useState(0)
-  const [disp, setDisp] = useState(0)
   const [hovered, setHovered] = useState(-1)
   const [openIndex, setOpenIndex] = useState(-1)
   const [hintGone, setHintGone] = useState(false)
   const [indexOpen, setIndexOpen] = useState(false)
   const [galleryView, setGalleryView] = useState(null)
-  const [follow, setFollow] = useState({ x: 0, y: 0, show: false })
+  const [followShow, setFollowShow] = useState(false)
+  const followElRef = useRef(null)
+  const barFillRef = useRef(null)
   const followPos = useRef({ x: 0, y: 0 })
   const followTarget = useRef({ x: 0, y: 0 })
+  const followShowRef = useRef(false)
+  const hintGoneRef = useRef(false)
+  const frameRef = useRef({ index: 0, hovered: -1, openIndex: -1 })
   const reduced = useRef(
     typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -126,11 +132,23 @@ export default function WorkVortex() {
           reducedMotion: reduced.current,
           onFrame: (state) => {
             if (disposed) return
-            setIndex(state.index)
-            setDisp(state.disp)
-            setHovered(state.hovered)
-            setOpenIndex(state.openIndex)
-            if (state.disp > 0.05) setHintGone(true)
+            const prev = frameRef.current
+            if (state.index !== prev.index) setIndex(state.index)
+            if (state.hovered !== prev.hovered) setHovered(state.hovered)
+            if (state.openIndex !== prev.openIndex) setOpenIndex(state.openIndex)
+            frameRef.current = {
+              index: state.index,
+              hovered: state.hovered,
+              openIndex: state.openIndex,
+            }
+            const fill = N <= 1 ? 1 : Math.max(0, Math.min(1, state.disp / (N - 1)))
+            if (barFillRef.current) {
+              barFillRef.current.style.setProperty('--vx-fill', String(fill))
+            }
+            if (state.disp > 0.05 && !hintGoneRef.current) {
+              hintGoneRef.current = true
+              setHintGone(true)
+            }
           },
         })
         if (disposed) {
@@ -176,47 +194,83 @@ export default function WorkVortex() {
     }
 
     const lenis = window.__lenis
-    if (lenis) lenis.on('scroll', onScroll)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    if (lenis) {
+      lenis.on('scroll', onScroll)
+    } else {
+      window.addEventListener('scroll', onScroll, { passive: true })
+    }
     updateProgress()
 
     return () => {
       disposed = true
       window.clearTimeout(snapTimer.current)
       if (lenis) lenis.off('scroll', onScroll)
-      window.removeEventListener('scroll', onScroll)
+      else window.removeEventListener('scroll', onScroll)
       sceneRef.current?.dispose()
       sceneRef.current = null
     }
   }, [scrollToCard])
 
   useEffect(() => {
+    const main = mainRef.current
+    if (!main) return undefined
+
     let raf = 0
+    let active = false
+
     const loop = () => {
+      if (!active) {
+        raf = 0
+        return
+      }
       followPos.current.x += (followTarget.current.x - followPos.current.x) * 0.22
       followPos.current.y += (followTarget.current.y - followPos.current.y) * 0.22
-      setFollow((f) => ({
-        ...f,
-        x: followPos.current.x,
-        y: followPos.current.y,
-      }))
+      const el = followElRef.current
+      if (el) {
+        const show = followShowRef.current
+        el.style.transform = `translate3d(${followPos.current.x}px, ${followPos.current.y}px, 0) scale(${show ? 1 : 0.6})`
+      }
       raf = requestAnimationFrame(loop)
     }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [])
 
-  useEffect(() => {
+    const start = () => {
+      if (active) return
+      active = true
+      if (!raf) raf = requestAnimationFrame(loop)
+    }
+    const stop = () => {
+      active = false
+      if (raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) start()
+        else stop()
+      },
+      { rootMargin: '15% 0px', threshold: 0 },
+    )
+    io.observe(main)
+
     const onMove = (e) => {
       followTarget.current = { x: e.clientX + 18, y: e.clientY + 18 }
     }
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+
+    return () => {
+      stop()
+      io.disconnect()
+      window.removeEventListener('pointermove', onMove)
+    }
   }, [])
 
   useEffect(() => {
     const show = hovered >= 0 && openIndex < 0
-    setFollow((f) => ({ ...f, show }))
+    followShowRef.current = show
+    setFollowShow(show)
   }, [hovered, openIndex])
 
   useEffect(() => {
@@ -321,7 +375,6 @@ export default function WorkVortex() {
   const item = catalogue[index]
   const openItem = openIndex >= 0 ? catalogue[openIndex] : null
   const caseOpen = openIndex >= 0
-  const fill = N <= 1 ? 1 : Math.max(0, Math.min(1, disp / (N - 1)))
 
   return (
     <div
@@ -397,15 +450,13 @@ export default function WorkVortex() {
             ))}
           </div>
           <div className="vx-bar-track">
-            <div className="vx-bar-fill" style={{ '--vx-fill': fill }} />
+            <div className="vx-bar-fill" ref={barFillRef} style={{ '--vx-fill': 0 }} />
           </div>
         </div>
 
         <div
-          className={`vx-follow ${follow.show ? 'is-on' : ''}`}
-          style={{
-            transform: `translate3d(${follow.x}px, ${follow.y}px, 0) scale(${follow.show ? 1 : 0.6})`,
-          }}
+          ref={followElRef}
+          className={`vx-follow ${followShow ? 'is-on' : ''}`}
           aria-hidden="true"
         >
           {hovered >= 0 ? (
@@ -418,7 +469,7 @@ export default function WorkVortex() {
         </div>
 
         <div
-          className={`vx-case ${caseOpen ? 'is-open' : ''} ${openItem?.gallery?.length ? 'has-lookbook' : ''}`}
+          className={`vx-case ${caseOpen ? 'is-open' : ''} ${openItem?.gallery?.length ? 'has-lookbook' : ''} ${openItem?.instagram ? 'has-reel' : ''}`}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeCase()
           }}
@@ -426,7 +477,7 @@ export default function WorkVortex() {
           <div className="vx-slot" ref={slotRef} />
           {openItem ? (
             <div
-              className={`vx-case-panel ${openItem.gallery?.length ? 'has-lookbook' : ''}`}
+              className={`vx-case-panel ${openItem.gallery?.length ? 'has-lookbook' : ''} ${openItem.instagram ? 'has-reel' : ''}`}
               data-lenis-prevent
             >
               <p className="vx-case-kicker">
@@ -457,7 +508,16 @@ export default function WorkVortex() {
                 </div>
               </dl>
               <div className="vx-case-actions">
-                {openItem.pdf ? (
+                {openItem.instagram ? (
+                  <a
+                    className="vx-case-cta"
+                    href={openItem.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Watch on Instagram ↗
+                  </a>
+                ) : openItem.pdf ? (
                   <a
                     className="vx-case-cta"
                     href={openItem.pdf}

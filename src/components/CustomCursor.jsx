@@ -50,6 +50,8 @@ export default function CustomCursor() {
     }
 
     const tick = () => {
+      if (!visible) return
+
       ring.x += (pos.x - ring.x) * 0.14
       ring.y += (pos.y - ring.y) * 0.14
       light.x += (pos.x - light.x) * 0.06

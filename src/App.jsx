@@ -11,6 +11,7 @@ import Intro from './components/Intro'
 import Services from './components/Services'
 import Work from './components/Work'
 import Why from './components/Why'
+import Testimonials from './components/Testimonials'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import FloatBar from './components/FloatBar'
@@ -53,6 +54,7 @@ export default function App() {
         <Intro />
         <Services />
         <Work />
+        <Testimonials />
         <Why />
         <Contact onEnquire={openEnquire} />
       </main>

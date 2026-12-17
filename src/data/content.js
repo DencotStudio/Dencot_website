@@ -182,6 +182,74 @@ export const aboutPoints = [
   },
 ]
 
+export const clientStats = [
+  { value: '100+', label: 'brands' },
+  { value: '200+', label: 'clients' },
+]
+
+export const reviews = [
+  {
+    quote:
+      'We were posting whatever came to mind and the page looked messy. After one sit-down they cleaned the whole direction. Catalogue finally looks like something we can share without apologising.',
+    name: 'Priya Mehta',
+    role: 'Jewellery retailer, Zaveri Bazaar',
+  },
+  {
+    quote:
+      'Needed food reels that didn’t look fake. They shot in the afternoon, no big production. That filter coffee clip still gets shares from my sister’s group.',
+    name: 'Rohan Desai',
+    role: 'Cafe owner, Fort',
+  },
+  {
+    quote:
+      'Other studios sent moodboards that could belong to anyone. These people opened our actual store photos and built from that. Took longer. Worth it.',
+    name: 'Ananya Iyer',
+    role: 'Boutique founder',
+  },
+  {
+    quote:
+      'Seasonal catalogue used to drag for weeks. Last Diwali they delivered print that matched what we show in the counter. That’s what our buyers care about.',
+    name: 'Vikram Shah',
+    role: 'Gold retailer',
+  },
+  {
+    quote:
+      'Reception in Bandra, short notice, half a brief. Somehow stories were live before people left. Couple still talks about those clips.',
+    name: 'Neha Kapoor',
+    role: 'Wedding planner',
+  },
+  {
+    quote:
+      'Almost a year on social with them. Some months are quieter and I’m fine with that — at least they’re not stuffing the feed just to look busy.',
+    name: 'Arjun Patel',
+    role: 'Lifestyle brand',
+  },
+  {
+    quote:
+      'Old product photos made everything look dull on WhatsApp. New set is sharper. When we send an enquiry now, people actually reply asking for prices.',
+    name: 'Kavya Reddy',
+    role: 'Silver jewellery',
+  },
+  {
+    quote:
+      'I don’t understand Meta ads properly and I’m not going to pretend. They handle it and send a simple update. Weekend footfall got better. That’s my report.',
+    name: 'Sameer Khan',
+    role: 'Restaurant, Colaba',
+  },
+  {
+    quote:
+      'Sagar is straightforward. If something won’t work for our budget he says so. We redid the brand mark and the packaging followed. Feels like one brand now.',
+    name: 'Meera Joshi',
+    role: 'Skincare label',
+  },
+  {
+    quote:
+      'Needed a clean look for Instagram without hiring a full team. They set a monthly rhythm. I’m not chasing freelancers every Tuesday anymore.',
+    name: 'Dev Malhotra',
+    role: 'Retail entrepreneur',
+  },
+]
+
 export const whyTiles = [
   {
     no: '01',

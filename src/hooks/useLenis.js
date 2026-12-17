@@ -29,10 +29,10 @@ export function useLenis() {
     })
 
     const lenis = new Lenis({
-      lerp: 0.068,
+      lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: 0.82,
-      touchMultiplier: 1,
+      wheelMultiplier: 0.88,
+      touchMultiplier: 1.05,
       syncTouch: false,
       syncTouchLerp: 0.075,
       autoResize: true,
@@ -46,7 +46,6 @@ export function useLenis() {
     }
     gsap.ticker.add(ticker)
     gsap.ticker.lagSmoothing(0)
-    gsap.ticker.fps(60)
 
     const onAnchorClick = (event) => {
       if (event.defaultPrevented || event.button !== 0) return

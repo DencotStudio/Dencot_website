@@ -1,6 +1,6 @@
 /**
- * Work spiral data.
- * Real catalogues come from content/catalogues/ via `npm run catalogues`.
+ * Work spiral data (PDF catalogues + Instagram reels).
+ * Built from content/catalogues/ via `npm run catalogues`.
  */
 import { generatedCatalogues } from './catalogue.generated.js'
 

@@ -1,5 +1,6 @@
 {
-  "id": "02-italian-channel",
+  "id": "03-italian-channel",
+  "kind": "catalogue",
   "brand": "Italian Channel",
   "title": "The Wedding Diaries",
   "headline": [
@@ -24,40 +25,40 @@
     }
   ],
   "caseText": "An ethnic edition lookbook for the modern celebrant — wedding, pool party, cocktail and leisure. Story-led spreads that turn each outfit into a chapter of The Wedding Diaries.",
-  "image": "/images/work/02-italian-channel/hero.jpg",
+  "image": "/images/work/03-italian-channel/hero.jpg",
   "gallery": [
     {
-      "src": "/images/work/02-italian-channel/cover.jpg",
+      "src": "/images/work/03-italian-channel/cover.jpg",
       "label": "Cover"
     },
     {
-      "src": "/images/work/02-italian-channel/look-01.jpg",
+      "src": "/images/work/03-italian-channel/look-01.jpg",
       "label": "Intro"
     },
     {
-      "src": "/images/work/02-italian-channel/look-02.jpg",
+      "src": "/images/work/03-italian-channel/look-02.jpg",
       "label": "Look 01"
     },
     {
-      "src": "/images/work/02-italian-channel/look-03.jpg",
+      "src": "/images/work/03-italian-channel/look-03.jpg",
       "label": "Look 02"
     },
     {
-      "src": "/images/work/02-italian-channel/look-04.jpg",
+      "src": "/images/work/03-italian-channel/look-04.jpg",
       "label": "Look 03"
     },
     {
-      "src": "/images/work/02-italian-channel/look-05.jpg",
+      "src": "/images/work/03-italian-channel/look-05.jpg",
       "label": "Look 04"
     },
     {
-      "src": "/images/work/02-italian-channel/look-06.jpg",
+      "src": "/images/work/03-italian-channel/look-06.jpg",
       "label": "Look 05"
     },
     {
-      "src": "/images/work/02-italian-channel/look-07.jpg",
+      "src": "/images/work/03-italian-channel/look-07.jpg",
       "label": "Look 06"
     }
   ],
-  "pdf": "/catalogues/02-italian-channel.pdf"
+  "pdf": "/catalogues/03-italian-channel.pdf"
 }

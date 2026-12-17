@@ -1,62 +1,83 @@
-# Work catalogues
-
-Drop each catalogue here as a **numbered folder**. The site shows them in folder order.
-
-## Add a catalogue
-
-1. Create a folder: `01-brand-name`, `02-another`, `03-…`
-2. Put the PDF inside as `catalogue.pdf` (any `.pdf` name also works)
-3. Optional: add `meta.json` for titles/copy (see example below)
-4. Run:
+# Work items (catalogues + Instagram reels)
 
 ```bash
-npm run catalogues
+npm run catalogues              # build only new/changed
+npm run catalogues:force        # rebuild everything
 ```
 
-Then refresh the site. Work updates automatically.
+**Order = sorted by id / folder name** (`01` before `02` before `03`…).  
+PDFs and reels share the same numbering, so a reel can sit between catalogues.
 
-By default only **new or changed** catalogues are rebuilt. Unchanged ones are skipped.
+---
 
-```bash
-npm run catalogues -- --force   # rebuild everything
-```
+## Mix PDFs and reels (recommended)
 
-## Folder example
+### Folders
 
 ```
 content/catalogues/
-  01-dj-signature/
+  01-dj-signature/          ← PDF
     catalogue.pdf
+  02-bridal-reel/           ← Instagram (link only)
     meta.json
-  02-italian-channel/
+  03-italian-channel/       ← PDF
     catalogue.pdf
-    meta.json
 ```
 
-## Optional meta.json
+`02-bridal-reel/meta.json`:
+
+```json
+{
+  "type": "instagram",
+  "instagram": "https://www.instagram.com/reel/XXXXXXXX/",
+  "brand": "Client Name",
+  "title": "Bridal Reel",
+  "headline": ["Every moment", "in motion."]
+}
+```
+
+Resulting order: **D&J → Bridal Reel → Italian Channel**
+
+---
+
+## Or use `content/reels.json` with numbered ids
+
+```json
+[
+  {
+    "id": "02-bridal-reel",
+    "instagram": "https://www.instagram.com/reel/XXXXXXXX/",
+    "brand": "Client Name",
+    "title": "Bridal Reel"
+  },
+  {
+    "id": "04-product-reel",
+    "instagram": "https://www.instagram.com/reel/YYYYYYYY/",
+    "brand": "Another Client",
+    "title": "Product Reel"
+  }
+]
+```
+
+If you omit `id`, reels default to `90-…` and land **near the end**.  
+Set `id` to `02-…`, `05-…`, etc. to place them between PDFs.
+
+---
+
+## PDF catalogue meta (optional)
 
 ```json
 {
   "brand": "Brand Name",
   "title": "Catalogue Title",
-  "headline": ["Line one", "line two."],
-  "year": "2026",
-  "role": "Catalogue design · Art direction",
-  "channels": "Print · Digital · Retail",
-  "caseText": "Short description of the work.",
-  "colour": "#1a1714",
-  "ink": "#FFF8F0",
-  "stats": [
-    { "value": "32", "label": "pages" },
-    { "value": "5", "label": "chapters" }
-  ]
+  "headline": ["Line one", "line two."]
 }
 ```
 
-If `meta.json` is missing, brand/title are taken from the folder name and page count is filled in for you.
+---
 
 ## Notes
 
-- Order = folder name sort (`01` before `02`)
-- Only **hero + a few lookbook spreads** are exported for the site; the full PDF opens on click
-- Re-run `npm run catalogues` after every add/rename/delete
+- No thumbnail required for reels — auto thumb or branded REEL card
+- Open case shows details + **Watch on Instagram ↗** (no in-page video player)
+- Re-run `npm run catalogues` after add/rename/delete

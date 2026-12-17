@@ -45,6 +45,10 @@ function easeOutQuart(t) {
 }
 
 function bendGeometry(geo, k) {
+  const prev = geo.userData.bendK
+  if (prev != null && Math.abs(prev - k) < 0.0025) return
+  geo.userData.bendK = k
+
   const pos = geo.attributes.position
   const nor = geo.attributes.normal
   const base = geo.userData.base
@@ -403,7 +407,7 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     ([entry]) => {
       visible = entry.isIntersecting
     },
-    { threshold: 0.01 },
+    { rootMargin: '20% 0px', threshold: 0 },
   )
   io.observe(stageEl)
 
@@ -479,12 +483,28 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     last = now
     time += dt
 
-    const w = stageEl.clientWidth || 1
-    const h = stageEl.clientHeight || 1
-    const rig = getRig(w / h)
     const rate = reducedMotion ? 40 : 6
     const prev = disp
     disp += (target - disp) * (1 - Math.exp(-rate * dt))
+    const openGoal = openIndex >= 0 ? 1 : 0
+    openAmount += (openGoal - openAmount) * (1 - Math.exp(-5 * dt))
+
+    // Offscreen + closed: keep scroll catch-up, skip card/GPU work.
+    if (!visible && openIndex < 0 && openAmount < 0.01) {
+      onFrame?.({
+        disp,
+        index: Math.round(THREE.MathUtils.clamp(disp, 0, Math.max(0, N - 1))),
+        hovered: -1,
+        openIndex,
+        openAmount,
+      })
+      requestAnimationFrame(tick)
+      return
+    }
+
+    const w = stageEl.clientWidth || 1
+    const h = stageEl.clientHeight || 1
+    const rig = getRig(w / h)
     const v = dt > 0 ? (disp - prev) / dt : 0
     warmUp = Math.max(0, warmUp - dt)
     const warpGate = reducedMotion ? 0 : 1 - THREE.MathUtils.smoothstep(warmUp, 0, 0.55)
@@ -493,8 +513,6 @@ export function createVortexScene({ stageEl, slotEl, onFrame, reducedMotion }) {
     // Background rays only — cards stay scroll-driven so direction never fights idle spin.
     if (!reducedMotion) spin = disp * 0.12 + time * 0.02 * (1 - openAmount * 0.7)
     travel = disp * 0.5 + (reducedMotion ? 0 : time * 0.04)
-    const openGoal = openIndex >= 0 ? 1 : 0
-    openAmount += (openGoal - openAmount) * (1 - Math.exp(-5 * dt))
 
     look.x += (lookT.x - look.x) * (1 - Math.exp(-3 * dt))
     look.y += (lookT.y - look.y) * (1 - Math.exp(-3 * dt))

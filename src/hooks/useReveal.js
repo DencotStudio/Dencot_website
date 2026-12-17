@@ -38,6 +38,7 @@ export function useReveal() {
       gsap.utils.toArray('[data-scrub-words]').forEach((block) => {
         const words = [...block.querySelectorAll('.w')]
         if (!words.length) return
+        let prevLit = -1
 
         ScrollTrigger.create({
           trigger: block,
@@ -47,9 +48,17 @@ export function useReveal() {
           onUpdate: (self) => {
             const count = words.length
             const lit = Math.floor(self.progress * count + 0.001)
-            words.forEach((word, i) => {
-              word.classList.toggle('on', i <= lit)
-            })
+            if (lit === prevLit) return
+            if (lit > prevLit) {
+              for (let i = prevLit + 1; i <= lit && i < count; i++) {
+                words[i].classList.add('on')
+              }
+            } else {
+              for (let i = lit + 1; i <= prevLit && i < count; i++) {
+                words[i].classList.remove('on')
+              }
+            }
+            prevLit = lit
           },
         })
       })

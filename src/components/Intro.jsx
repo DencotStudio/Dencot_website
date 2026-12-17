@@ -49,12 +49,11 @@ export default function Intro() {
 
       <div className="cells glass">
         {serviceCells.map((cell) => (
-          <a className="cell" href="#services" key={cell.label}>
+          <div className="cell" key={cell.label}>
             <span className="tag">{cell.tag}</span>
             <span className="cell-label">{cell.label}</span>
             <span className="cell-blurb">{cell.blurb}</span>
-            <i className="arrow" aria-hidden="true" />
-          </a>
+          </div>
         ))}
       </div>
     </section>
