@@ -78,7 +78,13 @@ export default function Footer() {
           <span>
             © {new Date().getFullYear()} {brand.legal}. All rights reserved.
           </span>
-          <span>{brand.instagramHandle}</span>
+          <a
+            href="https://www.levupmt.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Website by LevUP MediaTech
+          </a>
         </div>
       </div>
     </footer>

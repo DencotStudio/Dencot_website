@@ -60,7 +60,7 @@ export default function EnquiryModal({ open, onClose }) {
   }
 
   return (
-    <div className="modal-root" role="dialog" aria-modal="true" aria-label="Enquire with DENCOT">
+    <div className="modal-root" role="dialog" aria-modal="true" aria-label="Enquire with DENCOT" data-lenis-prevent>
       <div className="modal-backdrop" onClick={onClose} />
       <div className="modal glass">
         <div className="modal-head">
@@ -76,7 +76,7 @@ export default function EnquiryModal({ open, onClose }) {
           <i style={{ width: sent ? '100%' : '40%' }} />
         </div>
 
-        <div className="modal-body">
+        <div className="modal-body" data-lenis-prevent>
           {sent ? (
             <>
               <h4>Thank you.</h4>

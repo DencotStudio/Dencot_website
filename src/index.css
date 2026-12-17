@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap');
-
 :root {
   --bg: #f3eee6;
   --bg-soft: #ebe4d8;
@@ -21,7 +19,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --r-xl: 32px;
   --r-lg: 26px;
-  --nav-h: 78px;
+  --nav-h: 60px;
   --zvw: 1vw;
   --zvh: 1vh;
   --zsvh: 1svh;
@@ -41,6 +39,7 @@ html {
   color: var(--ink);
   scroll-behavior: auto;
   width: 100%;
+  scrollbar-gutter: stable;
 }
 
 #root {
@@ -491,7 +490,7 @@ ul {
   top: 0;
   left: 0;
   right: 0;
-  padding-top: max(16px, env(safe-area-inset-top));
+  padding-top: max(12px, env(safe-area-inset-top));
 }
 
 .nav.hide {
@@ -504,9 +503,9 @@ ul {
   border-radius: 999px;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  width: min(1440px, 100%);
-  padding: 0 12px 0 30px;
+  gap: 16px;
+  width: min(1080px, calc(100% - 72px));
+  padding: 0 10px 0 22px;
   display: flex;
   box-shadow:
     inset 0 1px #ffffff55,
@@ -574,16 +573,16 @@ ul {
   gap: 12px;
   font-weight: 700;
   letter-spacing: -0.03em;
-  font-size: clamp(13px, 1.35vw, 17px);
+  font-size: clamp(12px, 1.2vw, 15px);
   z-index: 1;
   flex: none;
   max-width: min(420px, 42vw);
 }
 
 .nav-logo-img {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   object-fit: contain;
   object-position: center;
   background: #0a0a0a;
@@ -606,26 +605,27 @@ ul {
   }
 
   .nav-logo-img {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 10px;
   }
 
   .nav-pill {
-    height: 64px;
-    padding: 0 8px 0 14px;
-    gap: 10px;
+    height: 56px;
+    width: 100%;
+    padding: 0 8px 0 12px;
+    gap: 8px;
   }
 
   .nav-cta {
-    padding: 12px 16px !important;
+    padding: 8px 14px !important;
     font-size: 13px !important;
-    min-height: 44px;
+    min-height: 34px;
   }
 
   .nav-burger {
-    width: 44px;
-    height: 44px;
+    width: 34px;
+    height: 34px;
   }
 
   .nav-burger span:first-child {
@@ -637,7 +637,7 @@ ul {
   }
 
   :root {
-    --nav-h: 64px;
+    --nav-h: 56px;
     --gutter: clamp(16px, 4.5vw, 28px);
   }
 }
@@ -666,8 +666,8 @@ ul {
 .nav-links a {
   color: #f7f1e8db;
   border-radius: 999px;
-  padding: 12px 15px;
-  font-size: 16px;
+  padding: 9px 12px;
+  font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -691,14 +691,14 @@ ul {
 }
 
 .nav-cta {
-  padding: 14px 26px !important;
-  font-size: 15px !important;
-  min-height: 52px;
+  padding: 9px 16px !important;
+  font-size: 13px !important;
+  min-height: 36px;
 }
 
 .nav-burger {
-  width: 52px;
-  height: 52px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   position: relative;
   background: linear-gradient(#ffffff22, #ffffff10);
@@ -707,8 +707,8 @@ ul {
 
 .nav-burger span {
   position: absolute;
-  left: 15px;
-  right: 15px;
+  left: 11px;
+  right: 11px;
   height: 1.5px;
   background: #fff;
   border-radius: 2px;
@@ -718,11 +718,11 @@ ul {
 }
 
 .nav-burger span:first-child {
-  top: 20px;
+  top: 13px;
 }
 
 .nav-burger span:last-child {
-  top: 30px;
+  top: 21px;
 }
 
 @media (max-width: 1079px) {
@@ -731,9 +731,9 @@ ul {
   }
 
   .nav-cta {
-    padding: 12px 16px !important;
+    padding: 8px 14px !important;
     font-size: 13px !important;
-    min-height: 44px;
+    min-height: 34px;
   }
 }
 
@@ -748,12 +748,12 @@ ul {
 }
 
 .menu-open .nav-burger span:first-child {
-  top: 25px;
+  top: 17px;
   transform: rotate(45deg);
 }
 
 .menu-open .nav-burger span:last-child {
-  top: 25px;
+  top: 17px;
   transform: rotate(-45deg);
 }
 
@@ -2486,6 +2486,10 @@ ul {
   font-size: 13px;
 }
 
+.foot-bottom a:hover {
+  color: var(--gold-deep);
+}
+
 .foot-contact {
   margin-top: 28px;
   display: grid;
@@ -2509,8 +2513,12 @@ ul {
   z-index: 40;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 8px 8px 16px;
+  justify-content: flex-start;
+  gap: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  overflow: hidden;
   border-radius: 999px;
   background: linear-gradient(#fffdf9f2, #f3eee6eb);
   -webkit-backdrop-filter: blur(22px) saturate(170%);
@@ -2518,16 +2526,33 @@ ul {
   box-shadow:
     inset 0 1px #ffffffcc,
     0 18px 40px -18px #1a171440;
-  max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  transition:
+    width 0.4s var(--ease),
+    padding 0.4s var(--ease),
+    gap 0.4s var(--ease);
 }
 
 .float-bar .live {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0;
+  font-size: 12px;
   font-weight: 600;
-  padding-right: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    max-width 0.4s var(--ease),
+    opacity 0.25s var(--ease);
+}
+
+.float-bar .round {
+  width: 34px;
+  height: 34px;
+  flex: none;
 }
 
 .float-bar .live i {
@@ -2537,6 +2562,24 @@ ul {
   background: var(--gold);
   box-shadow: none;
   animation: 2.4s ease-in-out infinite pulse;
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .float-bar:hover,
+  .float-bar:focus-within {
+    width: 148px;
+    padding: 0 12px 0 0;
+    gap: 2px;
+  }
+
+  .float-bar:hover .live,
+  .float-bar:focus-within .live {
+    max-width: 92px;
+    opacity: 1;
+    pointer-events: auto;
+    padding-right: 2px;
+  }
 }
 
 .contact-grid {
@@ -2709,6 +2752,7 @@ ul {
   display: flex;
   justify-content: space-between;
   gap: 16px;
+  flex: none;
 }
 
 .modal-head h3 {
@@ -2739,7 +2783,11 @@ ul {
 .modal-body {
   padding: 22px;
   overflow: auto;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .modal-step {
@@ -2927,6 +2975,7 @@ ul {
   gap: 12px;
   color: var(--ink-3);
   font-size: 13px;
+  flex: none;
 }
 
 .modal-foot a {
@@ -3144,15 +3193,6 @@ ul {
   .float-bar {
     left: max(10px, env(safe-area-inset-left));
     bottom: max(10px, env(safe-area-inset-bottom));
-    padding: 6px 6px 6px 12px;
-  }
-
-  .float-bar .live span {
-    display: none;
-  }
-
-  .float-bar .live {
-    padding-right: 2px;
   }
 
   .time-grid {
