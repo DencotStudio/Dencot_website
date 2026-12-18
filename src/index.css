@@ -3094,14 +3094,6 @@ ul {
     margin-top: 18px;
   }
 
-  /* Animating the large card shadow repaints every frame mid-scroll on
-     phones; swap it instantly and only ease the cheap properties. */
-  .why-process .step {
-    transition:
-      border-color 0.4s var(--ease),
-      transform 0.4s var(--ease);
-  }
-
   .proof-grid {
     grid-template-columns: 1fr 1fr;
   }
