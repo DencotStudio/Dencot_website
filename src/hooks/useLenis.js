@@ -42,36 +42,6 @@ export function useLenis() {
 
     const coarse = window.matchMedia('(pointer: coarse)')
 
-    // syncTouch is off, so touch scrolling is native — but Lenis still binds
-    // non-passive touch listeners, which make the browser wait on the main
-    // thread every frame (janky hero swipes while the page is busy loading).
-    // Those same listeners keep scroll in lockstep with JS, which the Built
-    // window scrub relies on, so they're only bound while that stage is on screen.
-    const vs = lenis.virtualScroll
-    const touchOpts = { passive: false }
-    let touchBound = true
-    const setLenisTouch = (on) => {
-      if (!vs?.element || on === touchBound) return
-      touchBound = on
-      const method = on ? 'addEventListener' : 'removeEventListener'
-      vs.element[method]('touchstart', vs.onTouchStart, touchOpts)
-      vs.element[method]('touchmove', vs.onTouchMove, touchOpts)
-      vs.element[method]('touchend', vs.onTouchEnd, touchOpts)
-    }
-
-    let touchIo
-    if (coarse.matches) {
-      setLenisTouch(false)
-      const builtStage = document.querySelector('.built-stage')
-      if (builtStage && 'IntersectionObserver' in window) {
-        touchIo = new IntersectionObserver(
-          ([entry]) => setLenisTouch(entry.isIntersecting),
-          { rootMargin: '0px 0px -10% 0px' },
-        )
-        touchIo.observe(builtStage)
-      }
-    }
-
     lenis.on('scroll', ScrollTrigger.update)
 
     const ticker = (time) => {
@@ -129,7 +99,6 @@ export function useLenis() {
     window.__lenis = lenis
 
     return () => {
-      touchIo?.disconnect()
       window.removeEventListener('resize', onResize)
       window.removeEventListener('load', refresh)
       document.removeEventListener('click', onAnchorClick)
