@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { requestScrollRefresh } from '../lib/refreshScroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -59,15 +58,15 @@ export default function Built() {
       )
     }, sectionRef)
 
-    const refresh = () => requestScrollRefresh()
+    const refresh = () => ScrollTrigger.refresh()
     const img = shotRef.current
     if (img && !img.complete) {
       img.addEventListener('load', refresh, { once: true })
     }
-    refresh()
+    const t = window.setTimeout(refresh, 200)
 
     return () => {
-      img?.removeEventListener('load', refresh)
+      window.clearTimeout(t)
       ctx.revert()
     }
   }, [])

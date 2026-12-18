@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { catalogue, CATALOGUE_COUNT as N } from '../data/catalogue'
 import { createVortexScene } from '../lib/vortex/createScene'
-import { requestScrollRefresh } from '../lib/refreshScroll'
 
 function pad(n) {
   return String(n).padStart(2, '0')
@@ -158,7 +157,9 @@ export default function WorkVortex() {
         }
         sceneRef.current = s
         window.__lenis?.resize?.()
-        requestScrollRefresh()
+        import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+          ScrollTrigger.refresh()
+        }).catch(() => {})
       } catch {
         /* WebGL unavailable — UI still mounts */
       }

@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { requestScrollRefresh } from '../lib/refreshScroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -65,7 +64,7 @@ export function useReveal() {
       })
     })
 
-    requestScrollRefresh()
+    requestAnimationFrame(() => ScrollTrigger.refresh())
 
     return () => ctx.revert()
   }, [])
