@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { whyTiles } from '../data/content'
+import { requestScrollRefresh } from '../lib/refreshScroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -78,13 +79,9 @@ export default function Why() {
       )
     }, section)
 
-    const refresh = () => ScrollTrigger.refresh()
-    const t = window.setTimeout(refresh, 180)
-    window.addEventListener('resize', refresh)
+    requestScrollRefresh(180)
 
     return () => {
-      window.clearTimeout(t)
-      window.removeEventListener('resize', refresh)
       ctx.revert()
     }
   }, [])

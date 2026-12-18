@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { requestScrollRefresh } from '../lib/refreshScroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -77,11 +78,16 @@ export function useLenis() {
 
     document.addEventListener('click', onAnchorClick)
 
-    let resizeTimer = 0
-    const refresh = () => ScrollTrigger.refresh()
+    // Mobile address bars fire height-only resizes mid-swipe; refreshing then
+    // kills touch momentum, so only a width change (rotation, window resize)
+    // triggers a re-measure, and it waits until the user is idle.
+    let lastWidth = window.innerWidth
+    const refresh = () => requestScrollRefresh(0)
     const onResize = () => {
-      window.clearTimeout(resizeTimer)
-      resizeTimer = window.setTimeout(refresh, 180)
+      const width = window.innerWidth
+      if (width === lastWidth) return
+      lastWidth = width
+      requestScrollRefresh(180)
     }
 
     const bootTimers = [80, 400].map((ms) => window.setTimeout(refresh, ms))
@@ -92,7 +98,6 @@ export function useLenis() {
 
     return () => {
       bootTimers.forEach((id) => window.clearTimeout(id))
-      window.clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
       document.removeEventListener('click', onAnchorClick)
       gsap.ticker.remove(ticker)

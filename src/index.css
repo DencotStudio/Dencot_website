@@ -817,8 +817,9 @@ ul {
 
 /* HERO */
 .hero {
+  /* svh keeps the hero a fixed height while the mobile address bar slides
+     away; dvh resized it mid-swipe and made the page jump. */
   min-height: 100svh;
-  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3132,7 +3133,7 @@ ul {
 
 @media (max-width: 720px) {
   .hero {
-    min-height: 100dvh;
+    min-height: 100svh;
     align-items: flex-start;
     padding-top: calc(var(--nav-h) + 20px);
     padding-bottom: max(24px, env(safe-area-inset-bottom));
@@ -4159,7 +4160,9 @@ ul {
     --vx-brand: clamp(38px, 11.5vw, 56px);
     --vx-gut: clamp(14px, 4vw, 22px);
     border-radius: 18px;
-    height: calc(100dvh + (var(--n) - 1) * 52dvh);
+    /* svh, not dvh: the address bar showing/hiding must not change the page
+       length mid-scroll (that shifts everything below and breaks triggers). */
+    height: calc(100svh + (var(--n) - 1) * 52svh);
   }
 
   .vx-pin {
