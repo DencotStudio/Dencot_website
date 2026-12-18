@@ -42,17 +42,6 @@ export function useLenis() {
 
     const coarse = window.matchMedia('(pointer: coarse)')
 
-    // syncTouch is off, so touch scrolling is native — but Lenis still binds
-    // non-passive touch listeners, which make the browser wait on the main
-    // thread every frame (janky swipes while the page is busy loading).
-    if (coarse.matches) {
-      const vs = lenis.virtualScroll
-      const opts = { passive: false }
-      vs?.element?.removeEventListener('touchstart', vs.onTouchStart, opts)
-      vs?.element?.removeEventListener('touchmove', vs.onTouchMove, opts)
-      vs?.element?.removeEventListener('touchend', vs.onTouchEnd, opts)
-    }
-
     lenis.on('scroll', ScrollTrigger.update)
 
     const ticker = (time) => {
