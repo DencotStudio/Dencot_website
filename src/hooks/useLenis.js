@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { requestScrollRefresh } from '../lib/refreshScroll'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -25,7 +26,7 @@ export function useLenis() {
   useEffect(() => {
     ScrollTrigger.config({
       ignoreMobileResize: true,
-      autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load',
+      autoRefreshEvents: 'visibilitychange',
     })
 
     const lenis = new Lenis({
@@ -38,6 +39,19 @@ export function useLenis() {
       autoResize: true,
       overscroll: false,
     })
+
+    const coarse = window.matchMedia('(pointer: coarse)')
+
+    // syncTouch is off, so touch scrolling is native — but Lenis still binds
+    // non-passive touch listeners, which make the browser wait on the main
+    // thread every frame (janky swipes while the page is busy loading).
+    if (coarse.matches) {
+      const vs = lenis.virtualScroll
+      const opts = { passive: false }
+      vs?.element?.removeEventListener('touchstart', vs.onTouchStart, opts)
+      vs?.element?.removeEventListener('touchmove', vs.onTouchMove, opts)
+      vs?.element?.removeEventListener('touchend', vs.onTouchEnd, opts)
+    }
 
     lenis.on('scroll', ScrollTrigger.update)
 
@@ -77,23 +91,27 @@ export function useLenis() {
 
     document.addEventListener('click', onAnchorClick)
 
-    let resizeTimer = 0
-    const refresh = () => ScrollTrigger.refresh()
+    let lastWidth = window.innerWidth
+    const refresh = () => requestScrollRefresh()
     const onResize = () => {
-      window.clearTimeout(resizeTimer)
-      resizeTimer = window.setTimeout(refresh, 180)
+      // Mobile address-bar show/hide only changes height; re-measuring then
+      // makes pinned/scrubbed sections jump mid-scroll.
+      const width = window.innerWidth
+      if (coarse.matches && width === lastWidth) return
+      lastWidth = width
+      requestScrollRefresh(180)
     }
 
-    const bootTimers = [80, 400].map((ms) => window.setTimeout(refresh, ms))
+    refresh()
     window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('load', refresh)
     document.fonts?.ready?.then?.(refresh)
 
     window.__lenis = lenis
 
     return () => {
-      bootTimers.forEach((id) => window.clearTimeout(id))
-      window.clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
+      window.removeEventListener('load', refresh)
       document.removeEventListener('click', onAnchorClick)
       gsap.ticker.remove(ticker)
       lenis.destroy()

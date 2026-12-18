@@ -818,7 +818,6 @@ ul {
 /* HERO */
 .hero {
   min-height: 100svh;
-  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3039,6 +3038,66 @@ ul {
     position: static;
   }
 
+  /* Why DENCOT: pinned with position: fixed via ScrollTrigger while the step
+     cards scroll beneath it, so the header stays outside the scrolling layer
+     (no subpixel blur while scrolling) and the scrubbed counter stays visible. */
+  .why-process {
+    display: block;
+    padding-top: max(10vh, calc(var(--nav-h) + 20px));
+  }
+
+  .why-process .process-sticky {
+    position: relative;
+    top: auto;
+    z-index: 2;
+    margin: 0 0 16px;
+    padding: 8px 0 16px;
+    background: var(--bg);
+  }
+
+  /* Full-width cover from above the navbar down through the header so cards
+     disappear cleanly behind it. */
+  .why-process .process-sticky::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--gutter) * -1);
+    right: calc(var(--gutter) * -1);
+    top: calc(-1 * (var(--nav-h) + 20px));
+    bottom: 0;
+    z-index: -1;
+    background: var(--bg);
+    pointer-events: none;
+  }
+
+  /* Soft fade where cards slide out beneath the header. */
+  .why-process .process-sticky::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--gutter) * -1);
+    right: calc(var(--gutter) * -1);
+    top: 100%;
+    height: 16px;
+    background: linear-gradient(var(--bg), rgba(243, 238, 230, 0));
+    pointer-events: none;
+  }
+
+  /* No sideways nudge on the active card here — it read as shaking
+     while cards scroll under the pinned header. */
+  .why-process .step,
+  .why-process .step.active {
+    transform: none;
+    transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+  }
+
+  .why-process .step-counter {
+    margin-top: 16px;
+    font-size: 96px;
+  }
+
+  .why-process .step-progress {
+    margin-top: 16px;
+  }
+
   .proof-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -3078,7 +3137,7 @@ ul {
 
 @media (max-width: 720px) {
   .hero {
-    min-height: 100dvh;
+    min-height: 100svh;
     align-items: flex-start;
     padding-top: calc(var(--nav-h) + 20px);
     padding-bottom: max(24px, env(safe-area-inset-bottom));
@@ -3157,8 +3216,9 @@ ul {
     white-space: normal;
   }
 
-  .step-counter {
-    font-size: clamp(64px, 18vw, 110px);
+  .step-counter,
+  .why-process .step-counter {
+    font-size: 72px;
   }
 
   .why-process .steps {
@@ -4105,7 +4165,7 @@ ul {
     --vx-brand: clamp(38px, 11.5vw, 56px);
     --vx-gut: clamp(14px, 4vw, 22px);
     border-radius: 18px;
-    height: calc(100dvh + (var(--n) - 1) * 52dvh);
+    height: calc(100svh + (var(--n) - 1) * 52svh);
   }
 
   .vx-pin {

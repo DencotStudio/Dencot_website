@@ -1,22 +1,25 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { requestScrollRefresh } from '../lib/refreshScroll'
 import { whyTiles } from '../data/content'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function Why() {
   const sectionRef = useRef(null)
+  const stickyRef = useRef(null)
   const stepsRef = useRef(null)
   const reelRef = useRef(null)
   const progressRef = useRef(null)
 
   useEffect(() => {
     const section = sectionRef.current
+    const stickyEl = stickyRef.current
     const stepsEl = stepsRef.current
     const reel = reelRef.current
     const progress = progressRef.current
-    if (!section || !stepsEl || !reel || !progress) return undefined
+    if (!section || !stickyEl || !stepsEl || !reel || !progress) return undefined
 
     const maxIndex = whyTiles.length - 1
     const steps = [...stepsEl.querySelectorAll('.why-step')]
@@ -31,7 +34,15 @@ export default function Why() {
 
     steps[0]?.classList.add('active')
 
-    const itemHeight = () => reel.children[0]?.offsetHeight || 0
+    const itemHeight = () =>
+      reel.children[0]?.getBoundingClientRect().height ||
+      reel.children[0]?.offsetHeight ||
+      0
+
+    const snapDevicePx = gsap.utils.unitize((v) => {
+      const dpr = window.devicePixelRatio || 1
+      return Math.round(v * dpr) / dpr
+    })
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -42,6 +53,7 @@ export default function Why() {
           ease: 'none',
           immediateRender: false,
           force3D: true,
+          modifiers: { y: snapDevicePx },
           scrollTrigger: {
             trigger: stepsEl,
             start: 'top 55%',
@@ -62,20 +74,42 @@ export default function Why() {
       )
     }, section)
 
-    const refresh = () => ScrollTrigger.refresh()
-    const t = window.setTimeout(refresh, 180)
-    window.addEventListener('resize', refresh)
+    // Pin with position: fixed on stacked layouts instead of CSS sticky so the
+    // header stays outside the scrolling layer and never subpixel-blurs mid-scroll.
+    const mm = gsap.matchMedia()
+    mm.add('(max-width: 1100px)', () => {
+      const pinTop = () => {
+        const navH =
+          parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue('--nav-h'),
+          ) || 56
+        return Math.round((navH + 16) / 8) * 8
+      }
+
+      ScrollTrigger.create({
+        trigger: stickyEl,
+        start: () => `top ${pinTop()}px`,
+        endTrigger: stepsEl,
+        end: () => `bottom ${pinTop() + stickyEl.offsetHeight}px`,
+        pin: stickyEl,
+        pinType: 'fixed',
+        pinSpacing: false,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      })
+    })
+
+    requestScrollRefresh()
 
     return () => {
-      window.clearTimeout(t)
-      window.removeEventListener('resize', refresh)
+      mm.revert()
       ctx.revert()
     }
   }, [])
 
   return (
     <section className="process why-process wrap" id="why" ref={sectionRef}>
-      <div className="process-sticky">
+      <div className="process-sticky" ref={stickyRef}>
         <p className="process-eyebrow">
           <i className="dot" />
           Why DENCOT
