@@ -818,6 +818,7 @@ ul {
 /* HERO */
 .hero {
   min-height: 100svh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3030,78 +3031,66 @@ ul {
     gap: 12px;
   }
 
+  /* Single column: a block parent lets the heading stay pinned while the
+     cards scroll up underneath it (a grid row would clamp the sticky). */
   .process {
-    grid-template-columns: 1fr;
-  }
-
-  .process-sticky {
-    position: static;
-  }
-
-  /* Why DENCOT: keep the heading + rolling counter pinned while the step
-     cards scroll beneath it, so the scrubbed counter stays visible. */
-  .why-process {
     display: block;
   }
 
-  .why-process {
-    padding-top: max(10vh, calc(var(--nav-h) + 20px));
-  }
-
+  .process-sticky,
   .why-process .process-sticky {
     position: sticky;
-    top: calc(var(--nav-h) + 14px);
-    z-index: 2;
-    margin-block: 0 14px;
-    margin-inline: calc(var(--gutter) * -1);
-    padding: 10px var(--gutter) 14px;
+    top: 0;
+    z-index: 3;
+    /* Top padding clears the floating navbar; the backing colour covers the
+       strip behind it so cards never show through there. */
+    padding: calc(var(--nav-h) + 24px) 0 14px;
     background: var(--bg);
-    /* Keep it on one permanent layer so its text is rasterised once with
-       the same antialiasing, instead of flipping sharp/soft as scrolling
-       starts and stops. */
-    will-change: transform;
   }
 
-  /* Cover everything above the header (down from the top of the screen,
-     behind the navbar) so cards disappear behind it instead of showing
-     in the gap above. */
+  /* Full-bleed backing so cards never peek out at the sides, plus a soft
+     fade where they slide under the heading. */
+  .why-process {
+    padding-top: 0;
+  }
+
   .why-process .process-sticky::before {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    height: calc(var(--nav-h) + 14px);
+    inset: 0 calc(var(--gutter) * -1);
     background: var(--bg);
-    pointer-events: none;
+    z-index: -1;
   }
 
-  /* Soft fade where cards slide out beneath the header. */
   .why-process .process-sticky::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
+    left: calc(var(--gutter) * -1);
+    right: calc(var(--gutter) * -1);
     top: 100%;
-    height: 16px;
+    height: 22px;
     background: linear-gradient(var(--bg), rgba(243, 238, 230, 0));
     pointer-events: none;
   }
 
-  /* No sideways nudge on the active card here — it read as shaking
-     while cards scroll under the pinned header. */
-  .why-process .step,
-  .why-process .step.active {
-    transform: none;
-    transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+  .why-process .process-sticky .why-heading {
+    font-size: clamp(28px, 8.4vw, 44px);
+  }
+
+  .why-process .process-eyebrow {
+    margin-bottom: 12px;
   }
 
   .why-process .step-counter {
-    margin-top: 2vh;
+    margin-top: 12px;
   }
 
   .why-process .step-progress {
     margin-top: 14px;
+  }
+
+  .why-process .steps {
+    margin-top: 18px;
   }
 
   .proof-grid {
@@ -3143,7 +3132,7 @@ ul {
 
 @media (max-width: 720px) {
   .hero {
-    min-height: 100svh;
+    min-height: 100dvh;
     align-items: flex-start;
     padding-top: calc(var(--nav-h) + 20px);
     padding-bottom: max(24px, env(safe-area-inset-bottom));
@@ -4170,7 +4159,7 @@ ul {
     --vx-brand: clamp(38px, 11.5vw, 56px);
     --vx-gut: clamp(14px, 4vw, 22px);
     border-radius: 18px;
-    height: calc(100svh + (var(--n) - 1) * 52svh);
+    height: calc(100dvh + (var(--n) - 1) * 52dvh);
   }
 
   .vx-pin {

@@ -78,15 +78,8 @@ export function useLenis() {
     document.addEventListener('click', onAnchorClick)
 
     let resizeTimer = 0
-    let lastWidth = window.innerWidth
-    const coarse = window.matchMedia('(pointer: coarse)')
     const refresh = () => ScrollTrigger.refresh()
     const onResize = () => {
-      // Mobile address-bar show/hide only changes height; re-measuring then
-      // makes pinned/scrubbed sections jump mid-scroll.
-      const width = window.innerWidth
-      if (coarse.matches && width === lastWidth) return
-      lastWidth = width
       window.clearTimeout(resizeTimer)
       resizeTimer = window.setTimeout(refresh, 180)
     }

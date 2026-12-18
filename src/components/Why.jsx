@@ -32,6 +32,13 @@ export default function Why() {
     steps[0]?.classList.add('active')
 
     const itemHeight = () => reel.children[0]?.offsetHeight || 0
+    const stickyEl = section.querySelector('.process-sticky')
+    const isStacked = () => window.matchMedia('(max-width: 1100px)').matches
+    const headerBottom = () => {
+      if (!stickyEl) return 0
+      const top = parseFloat(getComputedStyle(stickyEl).top) || 0
+      return top + stickyEl.offsetHeight
+    }
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -42,11 +49,19 @@ export default function Why() {
           ease: 'none',
           immediateRender: false,
           force3D: true,
-          modifiers: { y: gsap.utils.unitize((v) => Math.round(v)) },
           scrollTrigger: {
             trigger: stepsEl,
-            start: 'top 55%',
-            end: 'bottom 55%',
+            // Desktop: heading sits beside the cards. Narrow screens: heading is
+            // pinned on top; the counter advances as each card reaches the line
+            // just under it (first card = 01, last card = 04).
+            start: () => (isStacked() ? `top ${Math.round(headerBottom() + 28)}px` : 'top 55%'),
+            end: () => {
+              if (!isStacked()) return 'bottom 55%'
+              const last = steps[maxIndex]
+              const line = Math.round(headerBottom() + 28)
+              const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
+              return `top+=${offset} ${line}px`
+            },
             scrub: 0.65,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -65,9 +80,11 @@ export default function Why() {
 
     const refresh = () => ScrollTrigger.refresh()
     const t = window.setTimeout(refresh, 180)
+    window.addEventListener('resize', refresh)
 
     return () => {
       window.clearTimeout(t)
+      window.removeEventListener('resize', refresh)
       ctx.revert()
     }
   }, [])
