@@ -41,42 +41,43 @@ export default function Why() {
       return top + stickyEl.offsetHeight
     }
 
+    // The counter steps to whole numbers instead of scrubbing with scroll: a
+    // scrubbed reel trails the finger on touch and can rest between digits.
+    const showIndex = (index, immediate = false) => {
+      const y = -itemHeight() * index
+      const scale = (index + 1) / whyTiles.length
+      if (immediate) {
+        gsap.set(reel, { y, force3D: true })
+        gsap.set(progress, { scaleX: scale })
+        return
+      }
+      gsap.to(reel, { y, duration: 0.5, ease: 'power3.out', overwrite: true, force3D: true })
+      gsap.to(progress, { scaleX: scale, duration: 0.5, ease: 'power3.out', overwrite: true })
+    }
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        reel,
-        { y: 0 },
-        {
-          y: () => -itemHeight() * maxIndex,
-          ease: 'none',
-          immediateRender: false,
-          force3D: true,
-          scrollTrigger: {
-            trigger: stepsEl,
-            // Desktop: heading sits beside the cards. Narrow screens: heading is
-            // pinned on top; the counter advances as each card reaches the line
-            // just under it (first card = 01, last card = 04).
-            start: () => (isStacked() ? `top ${Math.round(headerBottom() + 28)}px` : 'top 55%'),
-            end: () => {
-              if (!isStacked()) return 'bottom 55%'
-              const last = steps[maxIndex]
-              const line = Math.round(headerBottom() + 28)
-              const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
-              return `top+=${offset} ${line}px`
-            },
-            scrub: 0.65,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const index = Math.min(
-                maxIndex,
-                Math.max(0, Math.round(self.progress * maxIndex)),
-              )
-              setActive(index)
-              const width = ((self.progress * maxIndex + 1) / whyTiles.length) * 100
-              progress.style.transform = `scaleX(${Math.min(1, Math.max(0.15, width / 100))})`
-            },
-          },
+      ScrollTrigger.create({
+        trigger: stepsEl,
+        // Desktop: heading sits beside the cards. Narrow screens: heading is
+        // pinned on top; the counter advances as each card reaches the line
+        // just under it (first card = 01, last card = 04).
+        start: () => (isStacked() ? `top ${Math.round(headerBottom() + 28)}px` : 'top 55%'),
+        end: () => {
+          if (!isStacked()) return 'bottom 55%'
+          const last = steps[maxIndex]
+          const line = Math.round(headerBottom() + 28)
+          const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
+          return `top+=${offset} ${line}px`
         },
-      )
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const index = Math.min(maxIndex, Math.max(0, Math.round(self.progress * maxIndex)))
+          if (index === active) return
+          setActive(index)
+          showIndex(index)
+        },
+        onRefresh: () => showIndex(active, true),
+      })
     }, section)
 
     requestScrollRefresh(180)
