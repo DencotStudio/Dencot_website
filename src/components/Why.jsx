@@ -19,20 +19,22 @@ export default function Why() {
     const progress = progressRef.current
     if (!section || !stepsEl || !reel || !progress) return undefined
 
-    const maxIndex = whyTiles.length - 1
+    const count = whyTiles.length
     const steps = [...stepsEl.querySelectorAll('.why-step')]
-    let active = 0
+    let active = -1
 
+    // The reel and bar glide to the new value through CSS transitions, so the
+    // roll stays smooth however unevenly scroll events arrive (touch scroll).
     const setActive = (index) => {
       if (index === active) return
-      steps[active]?.classList.remove('active')
-      steps[index]?.classList.add('active')
+      steps.forEach((step, i) => step.classList.toggle('active', i === index))
+      reel.style.transform = `translate3d(0, ${(-100 * index) / count}%, 0)`
+      progress.style.transform = `scaleX(${(index + 1) / count})`
       active = index
     }
 
-    steps[0]?.classList.add('active')
+    setActive(0)
 
-    const itemHeight = () => reel.children[0]?.offsetHeight || 0
     const stickyEl = section.querySelector('.process-sticky')
     const headerBottom = () => {
       if (!stickyEl) return 0
@@ -42,48 +44,29 @@ export default function Why() {
 
     const isStacked = () => window.matchMedia('(max-width: 1100px)').matches
 
+    // Desktop: a card is active while it crosses 62% of the viewport. Narrow
+    // screens: the heading is pinned on top, so the line sits just under it.
+    const line = () => (isStacked() ? `${Math.round(headerBottom() + 28)}px` : '62%')
+
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        reel,
-        { y: 0 },
-        {
-          y: () => -itemHeight() * maxIndex,
-          ease: 'none',
-          immediateRender: false,
-          force3D: true,
-          scrollTrigger: {
-            trigger: stepsEl,
-            // Desktop: heading sits beside the cards. Narrow screens: heading is
-            // pinned on top; the counter advances as each card reaches the line
-            // just under it (first card = 01, last card = 04).
-            start: () => (isStacked() ? `top ${Math.round(headerBottom() + 28)}px` : 'top 55%'),
-            end: () => {
-              if (!isStacked()) return 'bottom 55%'
-              const last = steps[maxIndex]
-              const line = Math.round(headerBottom() + 28)
-              const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
-              return `top+=${offset} ${line}px`
-            },
-            scrub: 0.65,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const index = Math.min(
-                maxIndex,
-                Math.max(0, Math.round(self.progress * maxIndex)),
-              )
-              setActive(index)
-              const width = ((self.progress * maxIndex + 1) / whyTiles.length) * 100
-              progress.style.transform = `scaleX(${Math.min(1, Math.max(0.15, width / 100))})`
-            },
+      steps.forEach((step, i) => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: () => `top ${line()}`,
+          end: () => `bottom ${line()}`,
+          invalidateOnRefresh: true,
+          onToggle: (self) => {
+            if (self.isActive) setActive(i)
           },
-        },
-      )
+        })
+      })
     }, section)
 
     requestScrollRefresh(180)
 
     return () => {
       ctx.revert()
+      steps.forEach((step) => step.classList.remove('active'))
     }
   }, [])
 
