@@ -40,14 +40,9 @@ export default function Why() {
       return top + stickyEl.offsetHeight
     }
 
-    const progressScale = (p) =>
-      Math.min(1, Math.max(0.15, (p * maxIndex + 1) / whyTiles.length))
-    const indexFor = (p) => Math.min(maxIndex, Math.max(0, Math.round(p * maxIndex)))
+    const isStacked = () => window.matchMedia('(max-width: 1100px)').matches
 
-    const mm = gsap.matchMedia()
-
-    // Desktop: heading sits beside the cards and the reel scrubs with scroll.
-    mm.add('(min-width: 1101px)', () => {
+    const ctx = gsap.context(() => {
       gsap.fromTo(
         reel,
         { y: 0 },
@@ -58,69 +53,37 @@ export default function Why() {
           force3D: true,
           scrollTrigger: {
             trigger: stepsEl,
-            start: 'top 55%',
-            end: 'bottom 55%',
+            // Desktop: heading sits beside the cards. Narrow screens: heading is
+            // pinned on top; the counter advances as each card reaches the line
+            // just under it (first card = 01, last card = 04).
+            start: () => (isStacked() ? `top ${Math.round(headerBottom() + 28)}px` : 'top 55%'),
+            end: () => {
+              if (!isStacked()) return 'bottom 55%'
+              const last = steps[maxIndex]
+              const line = Math.round(headerBottom() + 28)
+              const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
+              return `top+=${offset} ${line}px`
+            },
             scrub: 0.65,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-              setActive(indexFor(self.progress))
-              progress.style.transform = `scaleX(${progressScale(self.progress)})`
+              const index = Math.min(
+                maxIndex,
+                Math.max(0, Math.round(self.progress * maxIndex)),
+              )
+              setActive(index)
+              const width = ((self.progress * maxIndex + 1) / whyTiles.length) * 100
+              progress.style.transform = `scaleX(${Math.min(1, Math.max(0.15, width / 100))})`
             },
           },
         },
       )
-    })
-
-    // Narrow screens: heading is pinned on top and the counter rolls to each
-    // number as its card reaches the line under it. Native touch scroll
-    // delivers uneven updates, so the roll is a timed tween per step rather
-    // than a scrub (a scrub stalls between digits and stutters on phones).
-    mm.add('(max-width: 1100px)', () => {
-      let shown = -1
-      const rollTo = (index, immediate = false) => {
-        if (index === shown && !immediate) return
-        shown = index
-        gsap.to(reel, {
-          y: -itemHeight() * index,
-          duration: immediate ? 0 : 0.7,
-          ease: 'power3.out',
-          force3D: true,
-          overwrite: true,
-        })
-      }
-      const barTo = gsap.quickTo(progress, 'scaleX', { duration: 0.45, ease: 'power2.out' })
-      gsap.set(progress, { scaleX: progressScale(0), transformOrigin: 'left center' })
-
-      ScrollTrigger.create({
-        trigger: stepsEl,
-        start: () => `top ${Math.round(headerBottom() + 28)}px`,
-        end: () => {
-          const last = steps[maxIndex]
-          const line = Math.round(headerBottom() + 28)
-          const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
-          return `top+=${offset} ${line}px`
-        },
-        onUpdate: (self) => {
-          const index = indexFor(self.progress)
-          setActive(index)
-          rollTo(index)
-          barTo(progressScale(self.progress))
-        },
-        onRefresh: (self) => {
-          const index = indexFor(self.progress)
-          setActive(index)
-          rollTo(index, true)
-          gsap.set(progress, { scaleX: progressScale(self.progress) })
-        },
-      })
-
-      return () => gsap.set(reel, { clearProps: 'transform' })
-    })
+    }, section)
 
     requestScrollRefresh(180)
 
     return () => {
-      mm.revert()
+      ctx.revert()
     }
   }, [])
 
