@@ -234,13 +234,13 @@ def load_meta(folder: Path, slug: str, *, page_count: int = 0, instagram: bool =
         role = meta.get("role") or "Reels · Social content"
         channels = meta.get("channels") or "Instagram"
         case_text = meta.get("caseText") or (
-            f"{brand} — {title}. Watch the full reel on Instagram."
+            f"{brand}: {title}. Watch the full reel on Instagram."
         )
     else:
         role = meta.get("role") or "Catalogue design · Art direction"
         channels = meta.get("channels") or "Print · Digital · Retail"
         case_text = meta.get("caseText") or (
-            f"{brand} lookbook — {title}. Designed for print and digital retail."
+            f"{brand} lookbook: {title}. Designed for print and digital retail."
         )
 
     return {
@@ -428,7 +428,7 @@ def build_instagram_entry(slug: str, raw_meta: dict, *, label: str, thumb: Path 
     role = raw_meta.get("role") or "Reels · Social content"
     channels = raw_meta.get("channels") or "Instagram"
     case_text = raw_meta.get("caseText") or (
-        f"{brand} — {title}. Watch the full reel on Instagram."
+        f"{brand}: {title}. Watch the full reel on Instagram."
     )
     stats = raw_meta.get("stats") or [
         {"value": "Reel", "label": "format"},

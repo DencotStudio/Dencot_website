@@ -220,7 +220,7 @@ export const reviews = [
   },
   {
     quote:
-      'Almost a year on social with them. Some months are quieter and I’m fine with that — at least they’re not stuffing the feed just to look busy.',
+      'Almost a year on social with them. Some months are quieter and I’m fine with that, at least they’re not stuffing the feed just to look busy.',
     name: 'Arjun Patel',
     role: 'Lifestyle brand',
   },

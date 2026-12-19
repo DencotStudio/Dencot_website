@@ -104,7 +104,7 @@ export default function Contact({ onEnquire }) {
             <div className="enquiry-success glass liquid-glass-soft">
               <h3>Enquiry sent</h3>
               <p className="lede" style={{ margin: '0 auto' }}>
-                Thanks — your message went to {brand.email}. We’ll reply soon.
+                Thanks, your message went to {brand.email}. We’ll reply soon.
                 Prefer a quicker reply?{' '}
                 <a href={brand.whatsapp} target="_blank" rel="noreferrer">
                   WhatsApp us

@@ -50,7 +50,7 @@ export default function Testimonials() {
           </span>
         </h2>
         <p className="lede fade-up voices-lede">
-          Studios, shops and local businesses across Mumbai and beyond —
+          Studios, shops and local businesses across Mumbai and beyond,
           creative work that shows up where customers actually look.
         </p>
 

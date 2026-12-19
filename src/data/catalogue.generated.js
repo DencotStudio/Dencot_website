@@ -18,7 +18,7 @@ export const generatedCatalogues = [
       { value: "33", label: "pages" },
       { value: "5", label: "chapters" },
     ],
-    caseText: "A premium fabric lookbook for the man who dresses with intention — boardroom classics through celebration couture. Cover, spreads and chapter system built for print and digital retail.",
+    caseText: "A premium fabric lookbook for the man who dresses with intention: boardroom classics through celebration couture. Cover, spreads and chapter system built for print and digital retail.",
     image: "/images/work/01-dj-signature/hero.jpg",
     gallery: [
       { src: "/images/work/01-dj-signature/cover.jpg", label: "Cover" },
@@ -49,7 +49,7 @@ export const generatedCatalogues = [
       { value: "Reel", label: "format" },
       { value: "IG", label: "platform" },
     ],
-    caseText: "Product Advertising — Packaging Design Branding. Watch the full reel on Instagram.",
+    caseText: "Product Advertising: Packaging Design Branding. Watch the full reel on Instagram.",
     image: "/images/work/02-product-advertising/hero.jpg",
     gallery: [
     ],
@@ -73,7 +73,7 @@ export const generatedCatalogues = [
       { value: "27", label: "pages" },
       { value: "4", label: "events" },
     ],
-    caseText: "An ethnic edition lookbook for the modern celebrant — wedding, pool party, cocktail and leisure. Story-led spreads that turn each outfit into a chapter of The Wedding Diaries.",
+    caseText: "An ethnic edition lookbook for the modern celebrant: wedding, pool party, cocktail and leisure. Story-led spreads that turn each outfit into a chapter of The Wedding Diaries.",
     image: "/images/work/03-italian-channel/hero.jpg",
     gallery: [
       { src: "/images/work/03-italian-channel/cover.jpg", label: "Cover" },
@@ -104,7 +104,7 @@ export const generatedCatalogues = [
       { value: "Reel", label: "format" },
       { value: "IG", label: "platform" },
     ],
-    caseText: "MEWAD GOLD  — jewellery brand creative work. Watch the full reel on Instagram.",
+    caseText: "MEWAD GOLD: jewellery brand creative work. Watch the full reel on Instagram.",
     image: "/images/work/04-mewad-gold-reel/hero.jpg",
     gallery: [
     ],
@@ -128,7 +128,7 @@ export const generatedCatalogues = [
       { value: "13", label: "pages" },
       { value: "1", label: "lookbook" },
     ],
-    caseText: "Morden lookbook — Morden Satin. Designed for print and digital retail.",
+    caseText: "Morden lookbook: Morden Satin. Designed for print and digital retail.",
     image: "/images/work/05-morden-satin/hero.jpg",
     gallery: [
       { src: "/images/work/05-morden-satin/cover.jpg", label: "Cover" },
@@ -159,7 +159,7 @@ export const generatedCatalogues = [
       { value: "20", label: "pages" },
       { value: "1", label: "lookbook" },
     ],
-    caseText: "Nisarg lookbook — Nisarg. Designed for print and digital retail.",
+    caseText: "Nisarg lookbook: Nisarg. Designed for print and digital retail.",
     image: "/images/work/06-nisarg/hero.jpg",
     gallery: [
       { src: "/images/work/06-nisarg/cover.jpg", label: "Cover" },
@@ -190,7 +190,7 @@ export const generatedCatalogues = [
       { value: "16", label: "pages" },
       { value: "1", label: "lookbook" },
     ],
-    caseText: "Print lookbook — Print Culture. Designed for print and digital retail.",
+    caseText: "Print lookbook: Print Culture. Designed for print and digital retail.",
     image: "/images/work/07-print-culture/hero.jpg",
     gallery: [
       { src: "/images/work/07-print-culture/cover.jpg", label: "Cover" },
@@ -221,7 +221,7 @@ export const generatedCatalogues = [
       { value: "Reel", label: "format" },
       { value: "IG", label: "platform" },
     ],
-    caseText: "Clothing Brand — Brand Advertising. Watch the full reel on Instagram.",
+    caseText: "Clothing Brand: Brand Advertising. Watch the full reel on Instagram.",
     image: "/images/work/08-brand-advertising/hero.jpg",
     gallery: [
     ],
