@@ -21,7 +21,10 @@
       rel="stylesheet"
     />
     <script>
-      if (/Chrome|Chromium|Edg\//.test(navigator.userAgent)) {
+      if (
+        /Chrome|Chromium|Edg\//.test(navigator.userAgent) &&
+        matchMedia('(hover: hover) and (pointer: fine)').matches
+      ) {
         document.documentElement.classList.add('lg-refract')
       }
     </script>

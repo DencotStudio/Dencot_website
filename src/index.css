@@ -2994,6 +2994,14 @@ ul {
   mix-blend-mode: overlay;
 }
 
+/* A full-screen blended layer is re-composited on every scroll frame; at 3.5%
+   it is invisible on phone screens but costs real frames there. */
+@media (hover: none) and (pointer: coarse) {
+  .noise {
+    display: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .display {
     font-size: clamp(36px, 7vw, 72px);

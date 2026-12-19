@@ -4,7 +4,10 @@ export default function LiquidFilters() {
   useEffect(() => {
     const chromium = navigator.userAgentData?.brands?.some((b) => b.brand === 'Chromium')
       || /Chrome|Chromium|Edg\//.test(navigator.userAgent)
-    if (chromium) document.documentElement.classList.add('lg-refract')
+    // The SVG refraction re-filters the page behind the fixed nav on every
+    // scroll frame; phones keep the plain blur glass instead.
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    if (chromium && finePointer) document.documentElement.classList.add('lg-refract')
   }, [])
 
   return (

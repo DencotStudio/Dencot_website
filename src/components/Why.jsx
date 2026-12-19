@@ -39,12 +39,12 @@ export default function Why() {
       const top = parseFloat(getComputedStyle(stickyEl).top) || 0
       return top + stickyEl.offsetHeight
     }
-    const indexFor = (progressValue) =>
-      Math.min(maxIndex, Math.max(0, Math.round(progressValue * maxIndex)))
-    const barScale = (progressValue) =>
-      Math.min(1, Math.max(0.15, (progressValue * maxIndex + 1) / whyTiles.length))
 
-    const mm = gsap.matchMedia(section)
+    const progressScale = (p) =>
+      Math.min(1, Math.max(0.15, (p * maxIndex + 1) / whyTiles.length))
+    const indexFor = (p) => Math.min(maxIndex, Math.max(0, Math.round(p * maxIndex)))
+
+    const mm = gsap.matchMedia()
 
     // Desktop: heading sits beside the cards and the reel scrubs with scroll.
     mm.add('(min-width: 1101px)', () => {
@@ -64,31 +64,32 @@ export default function Why() {
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               setActive(indexFor(self.progress))
-              progress.style.transform = `scaleX(${barScale(self.progress)})`
+              progress.style.transform = `scaleX(${progressScale(self.progress)})`
             },
           },
         },
       )
     })
 
-    // Narrow screens: heading is pinned on top. Touch scrolling arrives in
-    // uneven bursts, so a scrubbed reel stutters between digits; instead roll
-    // to each whole number with an eased tween as each card reaches the line
-    // just under the heading (first card = 01, last card = 04).
+    // Narrow screens: heading is pinned on top and the counter rolls to each
+    // number as its card reaches the line under it. Native touch scroll
+    // delivers uneven updates, so the roll is a timed tween per step rather
+    // than a scrub (a scrub stalls between digits and stutters on phones).
     mm.add('(max-width: 1100px)', () => {
-      const rollTo = gsap.quickTo(reel, 'y', { duration: 0.7, ease: 'power3.out' })
-      const barTo = gsap.quickTo(progress, 'scaleX', { duration: 0.6, ease: 'power2.out' })
       let shown = -1
-
-      const sync = (self) => {
-        const index = indexFor(self.progress)
-        setActive(index)
-        if (index !== shown) {
-          shown = index
-          rollTo(-itemHeight() * index)
-        }
-        barTo(barScale(self.progress))
+      const rollTo = (index, immediate = false) => {
+        if (index === shown && !immediate) return
+        shown = index
+        gsap.to(reel, {
+          y: -itemHeight() * index,
+          duration: immediate ? 0 : 0.7,
+          ease: 'power3.out',
+          force3D: true,
+          overwrite: true,
+        })
       }
+      const barTo = gsap.quickTo(progress, 'scaleX', { duration: 0.45, ease: 'power2.out' })
+      gsap.set(progress, { scaleX: progressScale(0), transformOrigin: 'left center' })
 
       ScrollTrigger.create({
         trigger: stepsEl,
@@ -99,13 +100,21 @@ export default function Why() {
           const offset = last ? last.offsetTop - stepsEl.offsetTop : 0
           return `top+=${offset} ${line}px`
         },
-        invalidateOnRefresh: true,
-        onUpdate: sync,
+        onUpdate: (self) => {
+          const index = indexFor(self.progress)
+          setActive(index)
+          rollTo(index)
+          barTo(progressScale(self.progress))
+        },
         onRefresh: (self) => {
-          shown = -1
-          sync(self)
+          const index = indexFor(self.progress)
+          setActive(index)
+          rollTo(index, true)
+          gsap.set(progress, { scaleX: progressScale(self.progress) })
         },
       })
+
+      return () => gsap.set(reel, { clearProps: 'transform' })
     })
 
     requestScrollRefresh(180)
